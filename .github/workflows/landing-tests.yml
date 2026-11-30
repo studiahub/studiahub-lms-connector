@@ -29,5 +29,13 @@ jobs:
         run: php tests/lms-url-security.php
       - name: Test course waitlist modal
         run: node --test tests/course-pitch-waitlist.cjs
+      - name: Test events payload validation
+        run: php tests/events-payload-validation.php
+      - name: Test events CTA URL allowlist
+        run: php tests/events-cta-url.php
+      - name: Test events upcoming filter and markup
+        run: php tests/events-upcoming.php
+      - name: Test events field escaping
+        run: php tests/events-field-escaping.php
       - name: Lint plugin PHP
         run: git ls-files -z 'plugin/*.php' | xargs -0 -n 1 php -l

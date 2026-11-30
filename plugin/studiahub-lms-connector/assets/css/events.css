@@ -1,0 +1,33 @@
+/* Eventos: estilos mínimos. Todo scoped con studiahub-; color vía --studiahub-primary. */
+.studiahub-events{
+  --studiahub-event-accent: var(--studiahub-primary, #7950F2);
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;
+}
+.studiahub-event-card{
+  display:flex;flex-direction:column;overflow:hidden;background:#fff;
+  border:1px solid rgba(0,0,0,.08);border-radius:16px;
+  transition:box-shadow .2s ease,transform .2s ease;
+}
+.studiahub-event-card:hover{box-shadow:0 10px 28px rgba(0,0,0,.1);transform:translateY(-2px)}
+.studiahub-event-card__media{display:block;aspect-ratio:16/10;overflow:hidden}
+.studiahub-event-card__media img{width:100%;height:100%;object-fit:cover;display:block}
+.studiahub-event-card__body{display:flex;flex-direction:column;gap:6px;padding:18px 20px 22px;flex:1}
+.studiahub-event-card__body p,.studiahub-event-card__body h3{margin:0}
+.studiahub-event-card__modality{font-size:.85em;opacity:.75}
+.studiahub-event-card__date{font-size:1.25em;line-height:1.25;text-transform:capitalize}
+.studiahub-event-card__time,.studiahub-event-card__location{font-size:.95em}
+.studiahub-event-card__button,.studiahub-event-cta__button{
+  display:inline-block;align-self:flex-start;margin-top:auto;padding:12px 24px;
+  background:var(--studiahub-primary,#7950F2);color:#fff;border-radius:999px;
+  font-weight:600;letter-spacing:.04em;text-decoration:none;
+  transition:filter .2s ease;
+}
+.studiahub-event-card__button{margin-top:12px}
+.studiahub-event-card__button:hover,.studiahub-event-cta__button:hover{filter:brightness(1.08);color:#fff}
+.studiahub-events__empty{text-align:center;opacity:.75}
+.studiahub-event-where p{margin:0 0 6px}
+.studiahub-event-cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.studiahub-event-cta__price{margin:0;font-size:1.6em;font-weight:700}
+@media (max-width:480px){
+  .studiahub-events{grid-template-columns:1fr}
+}
