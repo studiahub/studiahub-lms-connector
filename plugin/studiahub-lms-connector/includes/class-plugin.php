@@ -50,6 +50,9 @@ final class Plugin {
         require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-coursepitch.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-coursecta.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-fields.php';
+        require_once SLC_PLUGIN_DIR . 'includes/class-events-cpt.php';
+        require_once SLC_PLUGIN_DIR . 'includes/class-rest-event-sync.php';
+        require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-events.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-updater.php';
     }
 
@@ -81,6 +84,9 @@ final class Plugin {
         Shortcode_CoursePitch::register_hooks();
         Shortcode_CourseCTA::register_hooks();
         Shortcode_Fields::register_hooks();
+        Events_CPT::register_hooks();
+        REST_Event_Sync::register_hooks();
+        Shortcode_Events::register_hooks();
         Updater::register_hooks();
 
         // Entrega SÍNCRONA de webhooks WC. El default de WC es encolarlos en

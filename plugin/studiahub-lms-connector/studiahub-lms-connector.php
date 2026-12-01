@@ -3,7 +3,7 @@
  * Plugin Name:       StudiaHub LMS Connector
  * Plugin URI:        https://github.com/studiahub/studiahub-lms-connector
  * Description:       Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
- * Version:           0.22.0
+ * Version:           0.23.0
  * Author:            StudiaHub
  * Author URI:        https://studiahub.com
  * License:           MIT
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SLC_VERSION', '0.22.0');
+define('SLC_VERSION', '0.23.0');
 define('SLC_PLUGIN_FILE', __FILE__);
 define('SLC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SLC_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -53,6 +53,8 @@ register_deactivation_hook(__FILE__, function () {
     if (class_exists('\SLC\Landing_Health')) {
         \SLC\Landing_Health::unschedule();
     }
+    // Al reactivar, que el CPT de eventos vuelva a flushear sus rewrite rules.
+    delete_option('slc_rewrite_version');
     flush_rewrite_rules();
 });
 
