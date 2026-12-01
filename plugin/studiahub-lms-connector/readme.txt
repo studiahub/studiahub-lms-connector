@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.22.0
+Stable tag: 0.23.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,9 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.23.0 =
+* Eventos: los talleres cargados en el LMS se publican solos como páginas en /eventos/, con shortcodes para el listado de próximas fechas y el botón de WhatsApp. Solo se activa en el sitio que recibe su primer evento.
 
 = 0.22.0 =
 * Las lecciones de audio muestran un ícono de auriculares en el temario.
