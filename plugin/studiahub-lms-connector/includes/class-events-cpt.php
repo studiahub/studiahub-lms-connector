@@ -13,6 +13,7 @@ if (!defined('ABSPATH')) {
 final class Events_CPT {
     public const POST_TYPE      = 'studiahub_evento';
     public const REWRITE_OPTION = 'slc_rewrite_version';
+    public const ENABLED_OPTION = 'slc_events_enabled';
 
     /** Tipos de meta: 'text' | 'rich' | 'url' | 'int'. Clave real: slc_event_<key>. */
     public const META_FIELDS = [
@@ -37,11 +38,39 @@ final class Events_CPT {
         'ends_at'            => 'int',
     ];
 
+    /** El módulo de eventos se activa recién cuando llega el primer evento del LMS. */
+    public static function is_enabled(): bool {
+        return (bool) get_option(self::ENABLED_OPTION);
+    }
+
+    /**
+     * Sitios que nunca recibieron un evento no registran nada: ni CPT, ni
+     * rewrite rule, ni menú, ni aviso.
+     */
     public static function register_hooks(): void {
+        if (!self::is_enabled()) {
+            return;
+        }
         add_action('init', [self::class, 'register_post_type']);
         add_action('init', [self::class, 'register_meta']);
         add_action('init', [self::class, 'maybe_flush_rewrite'], 99);
         add_action('admin_notices', [self::class, 'render_admin_notice']);
+    }
+
+    /**
+     * Primer sync: marca el módulo como activo, registra el CPT en esta misma
+     * request (el init ya pasó) y agenda el flush de rewrite rules para la
+     * próxima, así el permalink funciona.
+     */
+    public static function enable(): void {
+        if (!self::is_enabled()) {
+            update_option(self::ENABLED_OPTION, 1);
+            delete_option(self::REWRITE_OPTION);
+        }
+        if (!post_type_exists(self::POST_TYPE)) {
+            self::register_post_type();
+            self::register_meta();
+        }
     }
 
     public static function meta_key(string $field): string {
@@ -107,13 +136,6 @@ final class Events_CPT {
             flush_rewrite_rules();
             update_option(self::REWRITE_OPTION, SLC_VERSION);
         }
-    }
-
-    /** Activación: registra el CPT y flushea (el init de esa request ya pasó). */
-    public static function on_activation(): void {
-        self::register_post_type();
-        flush_rewrite_rules();
-        update_option(self::REWRITE_OPTION, SLC_VERSION);
     }
 
     public static function render_admin_notice(): void {

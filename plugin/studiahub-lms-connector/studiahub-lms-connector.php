@@ -36,10 +36,6 @@ register_activation_hook(__FILE__, function () {
             ['back_link' => true]
         );
     }
-    // Registra el CPT de eventos y flushea las rewrite rules. En la activación
-    // plugins_loaded todavía no corrió, así que cargamos la clase a mano.
-    require_once SLC_PLUGIN_DIR . 'includes/class-events-cpt.php';
-    \SLC\Events_CPT::on_activation();
 });
 
 /**

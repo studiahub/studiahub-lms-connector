@@ -16,7 +16,9 @@ Lo que se edite a mano en WordPress se pisa en el próximo sync. En la pantalla 
 
 ## CPT `studiahub_evento`
 
-- URL: `/eventos/{slug}/` (sin archivo). Las rewrite rules se flushean una vez por versión del plugin.
+- El CPT aparece **solo después de que sincroniza el primer evento** (el sync prende la opción `slc_events_enabled`, registra el tipo y agenda el flush de rewrite rules). Un sitio que nunca recibió un evento no tiene menú, rewrite rule ni aviso, y `DELETE` responde `{ "deleted": false }`.
+- URL: `/eventos/{slug}/` (sin archivo). Las rewrite rules se flushean una vez por versión del plugin y una vez al activarse el módulo.
+- La imagen destacada que baja el plugin se marca con `_slc_event_sideloaded`; al reemplazarla o quitarla solo se borran adjuntos con esa marca, nunca una imagen elegida a mano en la biblioteca.
 - Título = título del evento. Contenido = "Acerca de este encuentro" (HTML). Imagen destacada = imagen del evento.
 
 ## Meta (para Elementor → Dynamic Tags → Custom Field)
@@ -64,4 +66,4 @@ El listado ("Próximas fechas") es un widget Shortcode con `[studiahub_events]`.
 
 ## Tests
 
-`php tests/events-payload-validation.php`, `events-cta-url.php`, `events-upcoming.php`, `events-field-escaping.php` (corren en `landing-tests.yml`).
+`php tests/events-payload-validation.php`, `events-cta-url.php`, `events-upcoming.php`, `events-field-escaping.php`, `events-sync-gate.php` (corren en `landing-tests.yml`).

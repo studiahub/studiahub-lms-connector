@@ -30,12 +30,33 @@ namespace {
     function is_wp_error($x) { return $x instanceof WP_Error; }
     function wp_json_encode($x) { return json_encode($x); }
 
+    // Stubs de estado (options, posts, adjuntos) para los tests del sync.
+    $GLOBALS['slc_options'] = [];
+    $GLOBALS['slc_registered_types'] = [];
+    $GLOBALS['slc_calls'] = [];
+    function get_option($k, $d = false) { return $GLOBALS['slc_options'][$k] ?? $d; }
+    function update_option($k, $v) { $GLOBALS['slc_options'][$k] = $v; return true; }
+    function delete_option($k) { unset($GLOBALS['slc_options'][$k]); return true; }
+    function post_type_exists($t) { return isset($GLOBALS['slc_registered_types'][$t]); }
+    function register_post_type($t, $a = []) { $GLOBALS['slc_registered_types'][$t] = $a; }
+    function register_post_meta() {}
+    function wp_slash($v) { return is_string($v) ? addslashes($v) : (is_array($v) ? array_map('wp_slash', $v) : $v); }
+
     class WP_Error {
         public $code; public $message; public $data;
         public function __construct($code = '', $message = '', $data = []) { $this->code = $code; $this->message = $message; $this->data = $data; }
     }
     class WP_Post { public $ID; public $post_type; }
-    class WP_REST_Request {}
+    class WP_REST_Request {
+        private $p; private $b;
+        public function __construct($body = [], $params = []) { $this->b = $body; $this->p = $params; }
+        public function get_json_params() { return $this->b; }
+        public function get_param($k) { return $this->p[$k] ?? null; }
+    }
+    class WP_REST_Response {
+        public $data; public $status;
+        public function __construct($data = null, $status = 200) { $this->data = $data; $this->status = $status; }
+    }
 
     function check($name, $cond) {
         $GLOBALS['slc_total']++;

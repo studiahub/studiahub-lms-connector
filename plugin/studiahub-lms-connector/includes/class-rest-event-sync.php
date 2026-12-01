@@ -13,6 +13,7 @@ if (!defined('ABSPATH')) {
 final class REST_Event_Sync {
     private const VALID_STATUSES   = ['publish', 'draft'];
     private const VALID_MODALITIES = ['presencial', 'online'];
+    private const SIDELOADED_META  = '_slc_event_sideloaded';
     private const CTA_HOSTS        = ['wa.me', 'api.whatsapp.com'];
 
     /** Campo del contrato (camelCase) → meta slc_event_<snake>. Los timestamps se tratan aparte. */
@@ -59,6 +60,9 @@ final class REST_Event_Sync {
         }
         $event = $validated['event'];
 
+        // Primer evento del sitio: recién acá existe el CPT (ver Events_CPT::enable).
+        Events_CPT::enable();
+
         $post_id = self::find_post_id($validated['wpPostId'], $event['lmsId']);
 
         $postarr = [
@@ -73,9 +77,9 @@ final class REST_Event_Sync {
             if (get_post_status($post_id) === 'trash') {
                 wp_untrash_post($post_id);
             }
-            $saved = wp_update_post($postarr, true);
+            $saved = wp_update_post(wp_slash($postarr), true);
         } else {
-            $saved = wp_insert_post($postarr, true);
+            $saved = wp_insert_post(wp_slash($postarr), true);
         }
         if (is_wp_error($saved) || (int) $saved <= 0) {
             return new \WP_Error('slc_event_save_failed', is_wp_error($saved) ? $saved->get_error_message() : 'No se pudo guardar el evento.', ['status' => 500]);
@@ -84,7 +88,7 @@ final class REST_Event_Sync {
 
         update_post_meta($post_id, '_lms_event_id', $event['lmsId']);
         foreach (self::build_meta($event) as $key => $value) {
-            update_post_meta($post_id, $key, $value);
+            update_post_meta($post_id, $key, wp_slash($value));
         }
 
         $image = self::sync_thumbnail($post_id, $event['imageUrl'] ?? null);
@@ -99,6 +103,9 @@ final class REST_Event_Sync {
     }
 
     public static function handle_delete(\WP_REST_Request $request) {
+        if (!Events_CPT::is_enabled()) {
+            return new \WP_REST_Response(['deleted' => false], 200);
+        }
         $lms_id  = (string) $request->get_param('lms_id');
         $post_id = self::find_post_id(null, $lms_id, false);
         if ($post_id <= 0) {
@@ -232,13 +239,19 @@ final class REST_Event_Sync {
         return $found ? (int) $found[0] : 0;
     }
 
+    /** Borra el adjunto solo si lo creó el plugin. Devuelve si lo borró. */
+    public static function delete_owned_attachment(int $attachment_id): bool {
+        if ($attachment_id <= 0 || !get_post_meta($attachment_id, self::SIDELOADED_META, true)) {
+            return false;
+        }
+        wp_delete_attachment($attachment_id, true);
+        return true;
+    }
+
     /** @param mixed $url */
     private static function sync_thumbnail(int $post_id, $url) {
         if ($url === null || $url === '') {
-            $old = get_post_thumbnail_id($post_id);
-            if ($old) {
-                wp_delete_attachment($old, true);
-            }
+            self::delete_owned_attachment((int) get_post_thumbnail_id($post_id));
             delete_post_thumbnail($post_id);
             delete_post_meta($post_id, '_lms_thumbnail_hash');
             return true;
@@ -290,10 +303,7 @@ final class REST_Event_Sync {
             return new \WP_Error('slc_image_upload', (string) $upload['error'], ['status' => 500]);
         }
 
-        $old = get_post_thumbnail_id($post_id);
-        if ($old) {
-            wp_delete_attachment($old, true);
-        }
+        self::delete_owned_attachment((int) get_post_thumbnail_id($post_id));
 
         $attachment_id = wp_insert_attachment([
             'post_mime_type' => $content_type !== '' ? $content_type : 'image/jpeg',
@@ -304,6 +314,8 @@ final class REST_Event_Sync {
         if (is_wp_error($attachment_id) || !$attachment_id) {
             return new \WP_Error('slc_image_attach', 'wp_insert_attachment falló.', ['status' => 500]);
         }
+        // Marca: solo borramos adjuntos que bajó el plugin, nunca uno elegido a mano en la biblioteca.
+        update_post_meta($attachment_id, self::SIDELOADED_META, 1);
         wp_update_attachment_metadata($attachment_id, wp_generate_attachment_metadata($attachment_id, $upload['file']));
 
         set_post_thumbnail($post_id, $attachment_id);
