@@ -53,6 +53,9 @@ register_deactivation_hook(__FILE__, function () {
     if (class_exists('\SLC\Landing_Health')) {
         \SLC\Landing_Health::unschedule();
     }
+    if (class_exists('\\SLC\\Events_Cleanup')) {
+        \SLC\Events_Cleanup::unschedule();
+    }
     // Al reactivar, que el CPT de eventos vuelva a flushear sus rewrite rules.
     delete_option('slc_rewrite_version');
     flush_rewrite_rules();

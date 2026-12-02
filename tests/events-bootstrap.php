@@ -40,6 +40,12 @@ namespace {
     function post_type_exists($t) { return isset($GLOBALS['slc_registered_types'][$t]); }
     function register_post_type($t, $a = []) { $GLOBALS['slc_registered_types'][$t] = $a; }
     function register_post_meta() {}
+    // Cron y zona horaria: registran las llamadas para que los tests las inspeccionen.
+    $GLOBALS['slc_cron'] = [];
+    function wp_timezone() { return new DateTimeZone($GLOBALS['slc_tz'] ?? 'UTC'); }
+    function wp_next_scheduled($hook) { return $GLOBALS['slc_cron'][$hook] ?? false; }
+    function wp_schedule_single_event($ts, $hook) { $GLOBALS['slc_cron'][$hook] = $ts; return true; }
+    function wp_clear_scheduled_hook($hook) { unset($GLOBALS['slc_cron'][$hook]); return 1; }
     function wp_slash($v) { return is_string($v) ? addslashes($v) : (is_array($v) ? array_map('wp_slash', $v) : $v); }
 
     class WP_Error {
@@ -69,6 +75,7 @@ namespace {
 
     $inc = __DIR__ . '/../plugin/studiahub-lms-connector/includes/';
     require $inc . 'class-events-cpt.php';
+    require $inc . 'class-events-cleanup.php';
     require $inc . 'class-rest-event-sync.php';
     require $inc . 'class-render-guard.php';
     require $inc . 'class-shortcode-events.php';
