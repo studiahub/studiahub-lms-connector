@@ -51,6 +51,7 @@ final class Plugin {
         require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-coursecta.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-fields.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-events-cpt.php';
+        require_once SLC_PLUGIN_DIR . 'includes/class-events-cleanup.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-rest-event-sync.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-shortcode-events.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-updater.php';

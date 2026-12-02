@@ -51,6 +51,7 @@ final class Settings {
     public static function register_hooks(): void {
         add_action('admin_menu', [self::class, 'register_menu']);
         add_action('admin_post_slc_local_disconnect', [self::class, 'handle_local_disconnect']);
+        add_action('admin_post_slc_save_events_settings', [self::class, 'handle_save_events_settings']);
     }
 
     public static function register_menu(): void {
@@ -82,6 +83,8 @@ final class Settings {
         $msg_map = [
             'disconnected_ok' => ['success', 'Desconectado del LMS.'],
             'webhook_ok'      => ['success', 'Webhook recreado. WooCommerce vuelve a avisarle al LMS de cada compra.'],
+            'events_saved'    => ['success', 'Página de eventos guardada.'],
+            'events_invalid'  => ['error', 'Esa dirección no es una página de este sitio. Pegá el link de la página de eventos (por ejemplo /talleres/).'],
             'webhook_err'     => ['error', 'No se pudo recrear el webhook. Revisá que el WordPress siga conectado al LMS.'],
         ];
         $flash = isset($_GET['slc_msg'])
@@ -219,8 +222,49 @@ final class Settings {
                     </tr>
                 <?php endif; ?>
             </table>
+
+            <?php if (class_exists('\\SLC\\Events_CPT') && Events_CPT::is_enabled()): ?>
+                <h2 class="title" style="margin-top:32px;">Eventos</h2>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <input type="hidden" name="action" value="slc_save_events_settings">
+                    <?php wp_nonce_field('slc_save_events_settings'); ?>
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><label for="slc_events_listing_url">Página de eventos</label></th>
+                            <td>
+                                <input type="text" id="slc_events_listing_url" name="slc_events_listing_url" class="regular-text"
+                                       value="<?php echo esc_attr((string) get_option(Events_Cleanup::LISTING_OPTION, '')); ?>"
+                                       placeholder="<?php echo esc_attr(home_url('/talleres/')); ?>">
+                                <p class="description" style="max-width:520px;">
+                                    Los eventos que ya pasaron se borran solos todos los días a la 01:00. Quien entre al link de un evento borrado va a esta página. Si lo dejás vacío, va al inicio del sitio. Tiene que ser una página de este mismo sitio.
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                    <?php submit_button('Guardar', 'primary', 'submit', false); ?>
+                </form>
+            <?php endif; ?>
         </div>
         <?php
+    }
+
+    public static function handle_save_events_settings(): void {
+        if (!current_user_can('manage_options')) {
+            wp_die('No tenés permisos para esta acción.');
+        }
+        check_admin_referer('slc_save_events_settings');
+        $raw = isset($_POST['slc_events_listing_url']) ? wp_unslash($_POST['slc_events_listing_url']) : '';
+        $clean = Events_Cleanup::sanitize_listing_url($raw);
+        $invalid = trim((string) $raw) !== '' && $clean === '';
+        if (!$invalid) {
+            update_option(Events_Cleanup::LISTING_OPTION, $clean);
+        }
+        wp_safe_redirect(add_query_arg(
+            'slc_msg',
+            $invalid ? 'events_invalid' : 'events_saved',
+            admin_url('options-general.php?page=' . self::PAGE_SLUG)
+        ));
+        exit;
     }
 
     /**

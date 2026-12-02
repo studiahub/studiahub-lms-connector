@@ -14,6 +14,7 @@ final class Events_CPT {
     public const POST_TYPE      = 'studiahub_evento';
     public const REWRITE_OPTION = 'slc_rewrite_version';
     public const ENABLED_OPTION = 'slc_events_enabled';
+    public const REWRITE_SLUG   = 'eventos';
 
     /** Tipos de meta: 'text' | 'rich' | 'url' | 'int'. Clave real: slc_event_<key>. */
     public const META_FIELDS = [
@@ -55,6 +56,7 @@ final class Events_CPT {
         add_action('init', [self::class, 'register_meta']);
         add_action('init', [self::class, 'maybe_flush_rewrite'], 99);
         add_action('admin_notices', [self::class, 'render_admin_notice']);
+        Events_Cleanup::register_hooks();
     }
 
     /**
@@ -71,6 +73,7 @@ final class Events_CPT {
             self::register_post_type();
             self::register_meta();
         }
+        Events_Cleanup::schedule();
     }
 
     public static function meta_key(string $field): string {
@@ -92,7 +95,7 @@ final class Events_CPT {
             'public'       => true,
             'show_in_rest' => true,
             'has_archive'  => false,
-            'rewrite'      => ['slug' => 'eventos'],
+            'rewrite'      => ['slug' => self::REWRITE_SLUG],
             'menu_icon'    => 'dashicons-calendar-alt',
             'supports'     => ['title', 'editor', 'thumbnail', 'custom-fields'],
         ]);

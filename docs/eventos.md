@@ -21,6 +21,11 @@ Lo que se edite a mano en WordPress se pisa en el próximo sync. En la pantalla 
 - La imagen destacada que baja el plugin se marca con `_slc_event_sideloaded`; al reemplazarla o quitarla solo se borran adjuntos con esa marca, nunca una imagen elegida a mano en la biblioteca.
 - Título = título del evento. Contenido = "Acerca de este encuentro" (HTML). Imagen destacada = imagen del evento.
 
+## Limpieza diaria y redirect
+
+- **Borrado de eventos pasados.** Todos los días a las 01:00 (hora del sitio, `wp_timezone()`) corre el cron `slc_events_cleanup` y manda a la papelera cada `studiahub_evento` cuyo fin ya pasó (`slc_event_ends_at`, o `slc_event_starts_at` si no tiene fin). Se agenda solo en sitios con eventos activos y se desprograma al desactivar el plugin. No toca el LMS: si el evento se vuelve a sincronizar, vuelve de la papelera. Es WP-Cron, así que depende de que el sitio reciba visitas.
+- **Sin 404.** Si alguien entra a `/eventos/{slug}/` de un evento borrado, el plugin responde 301 a la página de eventos. Se configura en **Ajustes → StudiaHub LMS → Eventos → Página de eventos** (opción `slc_events_listing_url`); solo acepta URLs del mismo sitio. Vacía, redirige al inicio. El destino se puede cambiar por código con el filtro `slc_events_redirect_url`.
+
 ## Meta (para Elementor → Dynamic Tags → Custom Field)
 
 | Meta key | Contenido |
@@ -64,6 +69,14 @@ El CSS (`assets/css/events.css`) se encola solo en páginas que usan los shortco
 
 El listado ("Próximas fechas") es un widget Shortcode con `[studiahub_events]`.
 
+## Listado con Elementor (Loop Grid)
+
+Como el cron borra los eventos pasados, el Loop Grid no necesita filtrar por fecha ni Query ID: alcanza con ordenar.
+
+1. Loop Grid → Query → Source: **Eventos** (`studiahub_evento`).
+2. Order by: **Meta Value Num**, Meta Key `slc_event_starts_at`, Order: **ASC** (el próximo primero).
+3. Dentro del item, Dynamic Tags → Custom Field con las metas de la tabla de arriba.
+
 ## Tests
 
-`php tests/events-payload-validation.php`, `events-cta-url.php`, `events-upcoming.php`, `events-field-escaping.php`, `events-sync-gate.php` (corren en `landing-tests.yml`).
+`php tests/events-payload-validation.php`, `events-cta-url.php`, `events-upcoming.php`, `events-field-escaping.php`, `events-sync-gate.php`, `events-cleanup.php` (corren en `landing-tests.yml`).
