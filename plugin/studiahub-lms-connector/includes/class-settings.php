@@ -84,6 +84,7 @@ final class Settings {
             'disconnected_ok' => ['success', 'Desconectado del LMS.'],
             'webhook_ok'      => ['success', 'Webhook recreado. WooCommerce vuelve a avisarle al LMS de cada compra.'],
             'events_saved'    => ['success', 'Página de eventos guardada.'],
+            'events_invalid'  => ['error', 'Esa dirección no es una página de este sitio. Pegá el link de la página de eventos (por ejemplo /talleres/).'],
             'webhook_err'     => ['error', 'No se pudo recrear el webhook. Revisá que el WordPress siga conectado al LMS.'],
         ];
         $flash = isset($_GET['slc_msg'])
@@ -231,7 +232,7 @@ final class Settings {
                         <tr>
                             <th scope="row"><label for="slc_events_listing_url">Página de eventos</label></th>
                             <td>
-                                <input type="url" id="slc_events_listing_url" name="slc_events_listing_url" class="regular-text"
+                                <input type="text" id="slc_events_listing_url" name="slc_events_listing_url" class="regular-text"
                                        value="<?php echo esc_attr((string) get_option(Events_Cleanup::LISTING_OPTION, '')); ?>"
                                        placeholder="<?php echo esc_attr(home_url('/talleres/')); ?>">
                                 <p class="description" style="max-width:520px;">
@@ -253,10 +254,14 @@ final class Settings {
         }
         check_admin_referer('slc_save_events_settings');
         $raw = isset($_POST['slc_events_listing_url']) ? wp_unslash($_POST['slc_events_listing_url']) : '';
-        update_option(Events_Cleanup::LISTING_OPTION, Events_Cleanup::sanitize_listing_url($raw));
+        $clean = Events_Cleanup::sanitize_listing_url($raw);
+        $invalid = trim((string) $raw) !== '' && $clean === '';
+        if (!$invalid) {
+            update_option(Events_Cleanup::LISTING_OPTION, $clean);
+        }
         wp_safe_redirect(add_query_arg(
             'slc_msg',
-            'events_saved',
+            $invalid ? 'events_invalid' : 'events_saved',
             admin_url('options-general.php?page=' . self::PAGE_SLUG)
         ));
         exit;

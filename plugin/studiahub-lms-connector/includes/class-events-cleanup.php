@@ -55,8 +55,9 @@ final class Events_Cleanup {
         return $end > 0 && $end < $now;
     }
 
-    public static function run(?int $now = null): void {
-        $now    = $now ?? time();
+    /** @param mixed $now Solo para tests; WP-Cron o un do_action manual no pasan nada útil. */
+    public static function run($now = null): void {
+        $now    = is_int($now) && $now > 0 ? $now : time();
         $starts = Events_CPT::meta_key('starts_at');
         $ends   = Events_CPT::meta_key('ends_at');
 
