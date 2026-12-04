@@ -1392,6 +1392,10 @@
 }
 
 /* ── LISTA DE ESPERA ───────────────────────────────────────────────── */
+/* Lo de adentro del panel va prefijado con `.slc-coursepitch .slc-cpitch__waitlist-panel`:
+   con una sola clase le ganaban los estilos globales del kit de Elementor
+   (`.elementor-kit-N h2`, `.elementor-kit-N button`, inputs), que dejaban el
+   título gigante y la ✕ como un botón del sitio. */
 body.slc-waitlist-open { overflow: hidden; }
 .slc-cpitch__waitlist-modal[hidden] { display: none !important; }
 .slc-cpitch__waitlist-modal {
@@ -1415,7 +1419,7 @@ body.slc-waitlist-open { overflow: hidden; }
     box-shadow: 0 30px 80px rgba(15, 23, 42, 0.35);
     color: var(--shub-text);
 }
-.slc-cpitch__waitlist-close {
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-close {
     position: absolute;
     top: 10px;
     right: 12px;
@@ -1429,23 +1433,23 @@ body.slc-waitlist-open { overflow: hidden; }
     font: 400 26px/1 sans-serif;
     cursor: pointer;
 }
-.slc-cpitch__waitlist-close:hover { background: var(--shub-bg-soft); color: var(--shub-text-title); }
-.slc-cpitch__waitlist-title {
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-close:hover { background: var(--shub-bg-soft); color: var(--shub-text-title); }
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-title {
     margin: 0 40px 8px 0;
     color: var(--shub-text-title);
     font-size: 24px;
     line-height: 1.2;
 }
-.slc-cpitch__waitlist-intro { margin: 0 0 18px; color: var(--shub-text-muted); font-size: 15px; line-height: 1.5; }
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-intro { margin: 0 0 18px; color: var(--shub-text-muted); font-size: 15px; line-height: 1.5; }
 .slc-cpitch__waitlist-fields { display: grid; gap: 7px; }
-.slc-cpitch__waitlist-fields > label:not(.slc-cpitch__waitlist-consent) {
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-fields > label:not(.slc-cpitch__waitlist-consent) {
     margin-top: 6px;
     color: var(--shub-text-title);
     font-size: 13px;
     font-weight: 700;
 }
-.slc-cpitch__waitlist-fields input[type="text"],
-.slc-cpitch__waitlist-fields input[type="email"] {
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-fields input[type="text"],
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-fields input[type="email"] {
     width: 100%;
     box-sizing: border-box;
     padding: 11px 12px;
@@ -1463,7 +1467,7 @@ body.slc-waitlist-open { overflow: hidden; }
     outline: 3px solid rgba(var(--shub-accent-rgb), 0.32);
     outline-offset: 2px;
 }
-.slc-cpitch__waitlist-consent {
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-consent {
     display: grid;
     grid-template-columns: 20px 1fr;
     gap: 8px;
@@ -1473,9 +1477,9 @@ body.slc-waitlist-open { overflow: hidden; }
     font-size: 13px;
     line-height: 1.45;
 }
-.slc-cpitch__waitlist-consent input { width: 18px; height: 18px; margin: 2px 0 0; }
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-consent input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; }
 .slc-cpitch__waitlist-turnstile { margin: 4px 0; }
-.slc-cpitch__waitlist-submit {
+.slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-submit {
     border: 0;
     padding: 12px 20px;
     font: inherit;
@@ -1966,9 +1970,9 @@ body.slc-waitlist-open { overflow: hidden; }
         padding: 24px 18px 20px;
         border-radius: 16px;
     }
-    .slc-cpitch__waitlist-title { font-size: 22px; }
-    .slc-cpitch__waitlist-fields input[type="text"],
-    .slc-cpitch__waitlist-fields input[type="email"] { font-size: 16px; }
+    .slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-title { font-size: 22px; }
+    .slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-fields input[type="text"],
+    .slc-coursepitch .slc-cpitch__waitlist-panel .slc-cpitch__waitlist-fields input[type="email"] { font-size: 16px; }
 }
 
 /* ── DEFENSIVE LAYER: overrides contra Elementor / theme injections ─────
