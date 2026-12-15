@@ -122,6 +122,7 @@ Convención de columnas: **Dónde** = en qué shortcode se usa (`ambos` / `pitch
 | `branding.primaryColor` | hex | CSS var color primario del tenant. |
 | `branding.secondaryColor` | hex | CSS var de acento (pitch). |
 | `branding.fontFamily` | string | Google Font; si no está disponible se ignora (en prod, la tipografía se hereda de Elementor). |
+| `branding.fonts` | object \| null | `{ heading, body }` de la sección "Tipografías" del LMS (cada una `{ source: "google", family, weights? }` o `{ source: "upload", family, files: [{ url, weight, style }] }`). Si viene, **le gana a Elementor** en la landing pitch: títulos = `heading` (o `body` si falta), textos = `body`. Sin `fonts`, todo sigue heredando de Elementor. |
 | `branding.logoUrl` | url \| null | Logo del tenant. Reservado — estos dos shortcodes hoy no lo renderizan. |
 
 ---

@@ -1319,7 +1319,101 @@ final class Shortcode_CoursePage {
             $vars[] = '--shub-font: ' . $font_value . ', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
         }
 
+        // Tipografías de la sección "Tipografías" del LMS: cuando el tenant
+        // las configuró, le ganan a las de Elementor (ver coursepitch.css).
+        foreach (self::academy_fonts($branding) as $slot => $spec) {
+            if ($spec !== null) {
+                $vars[] = '--shub-font-' . $slot . ': "' . $spec['family'] . '", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+            }
+        }
+
         return implode('; ', $vars);
+    }
+
+    /** Mismo patrón que FONT_NAME del LMS: nada que pueda cerrar comillas o el style="". */
+    private const FONT_NAME_RE = '/^[A-Za-z0-9][A-Za-z0-9 -]{0,39}$/';
+    /** https + .woff2, sin comillas, paréntesis ni espacios que cierren el url('…'). */
+    private const FONT_URL_RE = '#^https://[A-Za-z0-9.-]+/[A-Za-z0-9/._-]+\.woff2$#';
+
+    /**
+     * Lee branding.fonts ({heading, body}, misma forma que AcademyFonts del
+     * LMS) y devuelve solo specs válidas. Sin fuente de títulos, los títulos
+     * usan la de textos (misma regla que el panel del LMS).
+     *
+     * @return array{heading: ?array, body: ?array}
+     */
+    private static function academy_fonts(array $branding): array {
+        $fonts   = is_array($branding['fonts'] ?? null) ? $branding['fonts'] : [];
+        $body    = self::valid_font_spec($fonts['body'] ?? null);
+        $heading = self::valid_font_spec($fonts['heading'] ?? null) ?? $body;
+        return ['heading' => $heading, 'body' => $body];
+    }
+
+    private static function valid_font_spec($spec): ?array {
+        if (!is_array($spec)) return null;
+        $family = trim((string) ($spec['family'] ?? ''));
+        if (!preg_match(self::FONT_NAME_RE, $family)) return null;
+        $source = $spec['source'] ?? '';
+
+        if ($source === 'google') {
+            $weights = [];
+            foreach ((array) ($spec['weights'] ?? []) as $w) {
+                $w = (int) $w;
+                if ($w >= 100 && $w <= 900 && $w % 100 === 0) $weights[] = $w;
+            }
+            return ['source' => 'google', 'family' => $family, 'weights' => $weights];
+        }
+
+        if ($source === 'upload') {
+            $files = [];
+            foreach ((array) ($spec['files'] ?? []) as $file) {
+                if (!is_array($file)) continue;
+                $url    = (string) ($file['url'] ?? '');
+                $weight = (int) ($file['weight'] ?? 400);
+                if (!preg_match(self::FONT_URL_RE, $url) || $weight < 100 || $weight > 900 || $weight % 100 !== 0) continue;
+                $files[] = ['url' => $url, 'weight' => $weight, 'style' => ($file['style'] ?? '') === 'italic' ? 'italic' : 'normal'];
+            }
+            return $files ? ['source' => 'upload', 'family' => $family, 'files' => $files] : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Carga las tipografías del branding: las de branding.fonts (Google por
+     * <link>, archivos propios con un @font-face inline en un handle propio,
+     * así se imprime aunque el CSS de la landing ya haya salido en el <head>)
+     * y, si no hay fuente de textos ahí, la Google Font vieja (fontFamily).
+     */
+    public static function enqueue_branding_fonts(array $branding): void {
+        $academy = self::academy_fonts($branding);
+        if ($academy['body'] === null) {
+            self::maybe_enqueue_google_font((string) ($branding['fontFamily'] ?? 'default'));
+        }
+
+        foreach (array_unique(array_filter($academy), SORT_REGULAR) as $spec) {
+            if ($spec['source'] === 'google') {
+                // Sin pesos conocidos, los mismos que pide el LMS (googleCssHref).
+                $weights = $spec['weights'] ?: [400, 500, 600, 700];
+                wp_enqueue_style(
+                    'slc-font-' . sanitize_key($spec['family']),
+                    'https://fonts.googleapis.com/css2?family=' . str_replace(' ', '+', $spec['family']) . ':wght@' . implode(';', $weights) . '&display=swap',
+                    [],
+                    null
+                );
+                continue;
+            }
+            $handle = 'slc-font-face-' . sanitize_key($spec['family']);
+            if (wp_style_is($handle, 'registered')) continue;
+            $css = '';
+            foreach ($spec['files'] as $file) {
+                $css .= '@font-face{font-family:"' . $spec['family'] . '";src:url(\'' . $file['url'] . '\') format("woff2");'
+                    . 'font-weight:' . $file['weight'] . ';font-style:' . $file['style'] . ';font-display:swap;}';
+            }
+            wp_register_style($handle, false, [], null);
+            wp_add_inline_style($handle, $css);
+            wp_enqueue_style($handle);
+        }
     }
 
     /**
@@ -1385,7 +1479,6 @@ final class Shortcode_CoursePage {
     public static function format_duration_public(int $minutes): string { return self::format_duration($minutes); }
     public static function stars_public(float $rating): string { return self::stars($rating); }
     public static function lesson_icon_public(?string $type): string { return self::lesson_icon($type); }
-    public static function maybe_enqueue_google_font_public(string $font): void { self::maybe_enqueue_google_font($font); }
 
     private static function darken_hex(string $hex, float $amount): string {
         $hex = ltrim($hex, '#');

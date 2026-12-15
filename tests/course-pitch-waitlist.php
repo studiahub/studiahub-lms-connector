@@ -25,7 +25,7 @@ namespace SLC {
         public static function data_faq_public($payload): array { return []; }
         public static function parse_trailer_public($url) { return null; }
         public static function build_brand_style($branding): string { return ''; }
-        public static function maybe_enqueue_google_font_public($font): void {}
+        public static function enqueue_branding_fonts($branding): void {}
         public static function stars_public($rating): string { return ''; }
         public static function lesson_icon_public($type): string { return '';}
     }

@@ -275,7 +275,7 @@ final class Shortcode_CoursePitch {
         // Branding inline + Google Font.
         $branding    = is_array($payload['branding'] ?? null) ? $payload['branding'] : [];
         $brand_style = Shortcode_CoursePage::build_brand_style($branding);
-        Shortcode_CoursePage::maybe_enqueue_google_font_public($branding['fontFamily'] ?? 'default');
+        Shortcode_CoursePage::enqueue_branding_fonts($branding);
 
         wp_enqueue_style(self::STYLE_HANDLE);
         if ($waitlist_enabled) {

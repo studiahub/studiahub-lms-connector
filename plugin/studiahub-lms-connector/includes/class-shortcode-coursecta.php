@@ -55,7 +55,7 @@ final class Shortcode_CourseCTA {
 
         $branding = is_array($payload['branding'] ?? null) ? $payload['branding'] : [];
         $brand_style = Shortcode_CoursePage::build_brand_style($branding);
-        Shortcode_CoursePage::maybe_enqueue_google_font_public((string) ($branding['fontFamily'] ?? 'default'));
+        Shortcode_CoursePage::enqueue_branding_fonts($branding);
         wp_enqueue_style(Shortcode_CoursePitch::STYLE_HANDLE);
 
         if ($waitlist['enabled']) {
