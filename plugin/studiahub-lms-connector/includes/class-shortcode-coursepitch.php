@@ -406,13 +406,13 @@ final class Shortcode_CoursePitch {
                 <div class="slc-cpitch__wrap">
 
                     <?php if ($long_desc !== ''): ?>
+                    <div class="slc-cpitch__section-head">
+                        <span class="slc-cpitch__eyebrow"><?php esc_html_e('La propuesta', 'studiahub-lms-connector'); ?></span>
+                        <h2 class="slc-cpitch__h2"><?php esc_html_e('Por qué tomar este curso', 'studiahub-lms-connector'); ?></h2>
+                    </div>
                     <div class="slc-cpitch__longdesc-grid<?php echo ($trailer === null && $landing_image_url === '') ? ' slc-cpitch__longdesc-grid--no-media' : ''; ?>">
+                        <?php if ($trailer !== null || $landing_image_url !== ''): ?>
                         <div class="slc-cpitch__longdesc-left">
-                            <div class="slc-cpitch__section-head">
-                                <span class="slc-cpitch__eyebrow"><?php esc_html_e('La propuesta', 'studiahub-lms-connector'); ?></span>
-                                <h2 class="slc-cpitch__h2"><?php esc_html_e('Por qué tomar este curso', 'studiahub-lms-connector'); ?></h2>
-                            </div>
-                            <?php if ($trailer !== null || $landing_image_url !== ''): ?>
                             <div class="slc-cpitch__longdesc-img-wrap">
                                 <?php if ($trailer !== null):
                                     $facade_thumb = $trailer['thumb'] !== '' ? $trailer['thumb'] : $landing_image_url;
@@ -430,8 +430,8 @@ final class Shortcode_CoursePitch {
                                     <img class="slc-cpitch__longdesc-img" src="<?php echo esc_url($landing_image_url); ?>" alt="" loading="lazy" />
                                 <?php endif; ?>
                             </div>
-                            <?php endif; ?>
                         </div>
+                        <?php endif; ?>
                         <div class="slc-cpitch__prose"><?php echo wpautop(wp_kses_post($long_desc)); ?></div>
                     </div>
                     <?php endif; ?>
