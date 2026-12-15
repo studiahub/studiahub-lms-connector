@@ -101,6 +101,22 @@ namespace {
     check(\SLC\Shortcode_CoursePage::lesson_icon_public(null) === \SLC\Shortcode_CoursePage::lesson_icon_public('VIDEO'), 'Legacy fallback remains video');
     $audio = \SLC\Shortcode_CoursePage::lesson_icon_public('AUDIO');
     check($audio !== \SLC\Shortcode_CoursePage::lesson_icon_public('VIDEO') && str_contains($audio, 'data-icon="audio"'), 'Audio lessons get their own headphones icon');
+    // "Inicia": los cursos con encuentros muestran la hora; los on demand, solo la fecha.
+    $start = ['courseStartAt' => '2027-01-06T22:00:00.000Z', 'timezone' => 'America/Argentina/Buenos_Aires', 'timezoneLabel' => 'Argentina'];
+    foreach (['live', 'hybrid', 'in_person'] as $type) {
+        $html = render_pitch(array_merge($start, ['courseType' => $type]));
+        preg_match_all('~Inicia: [^<]*<~', $html, $m);
+        check(count($m[0]) >= 2 && count(array_unique($m[0])) === 1 && $m[0][0] === 'Inicia: 6 de enero de 2027 · 19hs (Argentina)<', "courseType=$type shows start date and time everywhere it says Inicia");
+    }
+    $html = render_pitch(array_merge($start, ['courseStartAt' => '2027-01-06T22:30:00.000Z', 'courseType' => 'live']));
+    check(str_contains($html, 'Inicia: 6 de enero de 2027 · 19:30hs (Argentina)'), 'Start time keeps minutes when not on the hour');
+    foreach (['on_demand', '', 'midnight'] as $type) {
+        $html = render_pitch($type === 'midnight'
+            ? array_merge($start, ['courseType' => 'live', 'courseStartAt' => '2027-01-06T03:00:00.000Z'])
+            : array_merge($start, ['courseType' => $type]));
+        preg_match_all('~Inicia: [^<]*<~', $html, $m);
+        check(count($m[0]) >= 2 && count(array_unique($m[0])) === 1 && $m[0][0] === 'Inicia: 6 de enero de 2027<', "courseType='$type' shows only the start date");
+    }
     foreach ($failures as $failure) fwrite(STDERR, "FAIL: $failure\n");
     echo ($checks - count($failures)) . "/$checks assertions passed\n";
     exit($failures ? 1 : 0);

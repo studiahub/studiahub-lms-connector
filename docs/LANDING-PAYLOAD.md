@@ -72,7 +72,7 @@ Convención de columnas: **Dónde** = en qué shortcode se usa (`ambos` / `pitch
 
 | Campo | Tipo | Dónde | Qué hace / notas |
 |---|---|---|---|
-| `courseStartAt` | ISO datetime | pitch | Fecha de inicio. Activa **dos cosas**: la barra superior con countdown, y la fecha "Inicia 12 de agosto" arriba del título (esta última se muestra aunque el curso no tenga reseñas). |
+| `courseStartAt` | ISO datetime | pitch | Fecha de inicio. Activa **dos cosas**: la barra superior con countdown, y la fecha "Inicia 12 de agosto" arriba del título (esta última se muestra aunque el curso no tenga reseñas). Si `courseType` no es `on_demand` (en vivo, híbrido, presencial), "Inicia" suma la hora en el huso de la academia: "Inicia: 12 de agosto de 2027 · 19hs (Argentina)". A las 00:00 se asume fecha sin hora y no se muestra. |
 | `liveSessionAt` | ISO datetime | pitch | Fallback de `courseStartAt` si este no viene. |
 | `courseStartLabel` | string | pitch | Texto del countdown. Default: "El curso comienza en". |
 

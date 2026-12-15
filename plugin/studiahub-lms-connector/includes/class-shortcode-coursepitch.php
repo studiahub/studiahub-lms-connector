@@ -172,6 +172,14 @@ final class Shortcode_CoursePitch {
             // a las 21hs de Argentina se anunciaba con la fecha del día siguiente.
             $start_dt = (new \DateTime('@' . $start_ts))->setTimezone($tenant_tz);
             $start_date_fmt = (int) $start_dt->format('j') . ' de ' . $meses[(int) $start_dt->format('n')] . ' de ' . $start_dt->format('Y');
+            // Cursos con encuentros (en vivo, híbrido, presencial): la hora de
+            // inicio importa. On demand, sin tipo o a las 00:00 (fecha cargada
+            // sin hora) → solo la fecha.
+            if ($type_key !== '' && $type_key !== 'on_demand' && $start_dt->format('H:i') !== '00:00') {
+                $start_min = $start_dt->format('i');
+                $start_date_fmt .= ' · ' . (int) $start_dt->format('G') . ($start_min === '00' ? '' : ':' . $start_min) . 'hs'
+                    . ($tenant_tz_label !== '' ? ' (' . $tenant_tz_label . ')' : '');
+            }
         }
 
         $instructors_raw = is_array($payload['instructors'] ?? null) ? $payload['instructors'] : [];
