@@ -117,6 +117,26 @@ namespace {
         preg_match_all('~Inicia: [^<]*<~', $html, $m);
         check(count($m[0]) >= 2 && count(array_unique($m[0])) === 1 && $m[0][0] === 'Inicia: 6 de enero de 2027<', "courseType='$type' shows only the start date");
     }
+    // Fecha fija: el LMS manda accessDays null + accessEndsAt (instante exclusivo:
+    // 00:00 del día siguiente en el huso de la academia). Se muestra el último día.
+    $fixed = [
+        ['accessDays' => null, 'accessEndsAt' => '2026-12-17T03:00:00.000Z', 'timezone' => 'America/Argentina/Buenos_Aires'],
+        ['accessDays' => null, 'accessEndsAt' => '2026-12-17T03:00:00.000Z'],
+        ['accessDays' => null, 'accessEndsAt' => '2026-12-16T23:00:00.000Z', 'timezone' => 'Europe/Madrid'],
+    ];
+    foreach ($fixed as $i => $payload) {
+        $html = render_pitch($payload);
+        foreach (regions($html) as $r => $region) {
+            check(substr_count($region, 'Acceso hasta el 16 de diciembre de 2026') === 1, "fixed=$i region=$r shows the inclusive last day");
+        }
+        check(substr_count($html, 'Acceso hasta el') === 2, "fixed=$i only header and pricing");
+    }
+    foreach (['nope', '', 123, null, []] as $invalid) {
+        $html = render_pitch(['accessDays' => null, 'accessEndsAt' => $invalid]);
+        check($html === $legacy, 'Invalid accessEndsAt leaves legacy output unchanged: ' . json_encode($invalid));
+    }
+    $html = render_pitch(['accessDays' => 30, 'accessEndsAt' => '2026-12-17T03:00:00.000Z']);
+    check(str_contains($html, 'Acceso por 30 días') && !str_contains($html, 'Acceso hasta el'), 'Numeric accessDays keeps priority over accessEndsAt');
     foreach ($failures as $failure) fwrite(STDERR, "FAIL: $failure\n");
     echo ($checks - count($failures)) . "/$checks assertions passed\n";
     exit($failures ? 1 : 0);

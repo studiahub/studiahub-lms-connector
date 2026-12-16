@@ -138,7 +138,6 @@ final class Shortcode_CoursePitch {
         $short_desc  = trim((string) ($payload['shortDescription'] ?? ''));
         $long_desc   = trim((string) ($payload['longDescription'] ?? ''));
         $type_key    = (string) ($payload['courseType'] ?? '');
-        $access_label = self::format_access_duration($payload['accessDays'] ?? null);
         $hours       = (int) ($payload['durationHours'] ?? 0);
         $level       = trim((string) ($payload['level'] ?? ''));
         $language    = trim((string) ($payload['language'] ?? ''));
@@ -156,6 +155,10 @@ final class Shortcode_CoursePitch {
         // corre en UTC (WP hace date_default_timezone_set('UTC')), no en la
         // zona del sitio.
         [$tenant_tz, $tenant_tz_label] = self::tenant_tz($payload);
+        $access_label = self::format_access_duration($payload['accessDays'] ?? null);
+        if ($access_label === '') {
+            $access_label = self::format_access_end($payload['accessEndsAt'] ?? null, $tenant_tz);
+        }
         $live_count   = (int) ($payload['liveSessionsCount'] ?? 0);
         // Barra superior: fecha de inicio del curso (countdown a la apertura).
         $start_at     = trim((string) ($payload['courseStartAt'] ?? $payload['liveSessionAt'] ?? ''));
@@ -1338,6 +1341,28 @@ final class Shortcode_CoursePitch {
         return sprintf(
             _n('Acceso por %d día', 'Acceso por %d días', $days, 'studiahub-lms-connector'),
             $days
+        );
+    }
+
+    /**
+     * Fecha fija de fin de acceso. El LMS manda el instante en que se corta
+     * (00:00 del día siguiente en el huso de la academia), así que el último
+     * día con acceso es el anterior a ese instante.
+     */
+    private static function format_access_end($iso, \DateTimeZone $tz): string {
+        if (!is_string($iso) || $iso === '') {
+            return '';
+        }
+        $ts = strtotime($iso);
+        if ($ts === false) {
+            return '';
+        }
+        $meses = [1 => 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+                  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        $last = (new \DateTime('@' . ($ts - 1)))->setTimezone($tz);
+        return sprintf(
+            __('Acceso hasta el %s', 'studiahub-lms-connector'),
+            (int) $last->format('j') . ' de ' . $meses[(int) $last->format('n')] . ' de ' . $last->format('Y')
         );
     }
 
