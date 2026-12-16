@@ -12,6 +12,10 @@
     /* Mismos defaults que coursepage — se sobreescriben inline */
     --shub-accent: #7950F2;
     --shub-accent-dark: #5F3DC4;
+    /* Color de marca legible como TEXTO sobre blanco (botones blancos, chips).
+       PHP lo oscurece si la marca es clara; en marcas oscuras == accent-dark.
+       NO tocar este default acá; el replace_all de abajo no debe pisarlo. */
+    --shub-accent-ink: #5F3DC4;
     --shub-accent-soft: rgba(121, 80, 242, 0.10);
     --shub-accent-rgb: 121, 80, 242;
     --shub-secondary: #845EF7;
@@ -197,7 +201,7 @@
 .slc-cpitch__cd-unit b { font-size: 15px; font-weight: 800; }
 .slc-cpitch__cd-unit i { font-style: normal; font-size: 11px; font-weight: 600; opacity: 0.7; }
 .slc-cpitch__topbar-cta {
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     background: #fff;
     font-weight: 800;
     font-size: 13px;
@@ -206,7 +210,7 @@
     white-space: nowrap;
     transition: transform 150ms ease;
 }
-.slc-cpitch__topbar-cta:hover { transform: translateY(-1px); color: var(--shub-accent-dark); }
+.slc-cpitch__topbar-cta:hover { transform: translateY(-1px); color: var(--shub-accent-ink); }
 @media (max-width: 640px) {
     /* En mobile la barra se apila y queda todo centrado; el botón se muestra. */
     .slc-cpitch__topbar-inner {
@@ -292,16 +296,20 @@
 .slc-cpitch__hero {
     position: relative;
     padding: clamp(64px, 8vw, 112px) 0;
-    background: #fff;
+    /* Lavado sólido tenue del color de marca (vía tinte inteligente) para que
+       el hero tenga presencia de marca y no quede blanco plano. Sobre marcas
+       claras el tinte ya viene oscurecido, así que el lavado se percibe; sobre
+       marcas vivas queda un velo muy sutil. */
+    background: rgba(var(--shub-tint-rgb), 0.06);
     overflow: hidden;
 }
 .slc-cpitch__hero-bg {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(var(--shub-tint-rgb), 0.10), transparent 70%),
-        radial-gradient(ellipse 60% 40% at 15% 70%, rgba(var(--shub-tint2-rgb), 0.07), transparent 70%),
-        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(var(--shub-tint-rgb), 0.06), transparent 70%);
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(var(--shub-tint-rgb), 0.16), transparent 72%),
+        radial-gradient(ellipse 60% 50% at 10% 75%, rgba(var(--shub-tint2-rgb), 0.14), transparent 74%),
+        radial-gradient(ellipse 55% 55% at 94% 85%, rgba(var(--shub-tint-rgb), 0.10), transparent 74%);
     pointer-events: none;
 }
 .slc-cpitch__hero-grid {
@@ -328,7 +336,7 @@
 }
 .slc-cpitch__pretitle-cat {
     background: rgba(var(--shub-accent-rgb), 0.08);
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     font-size: 13px;
     font-weight: 600;
     padding: 8px 16px;
@@ -375,7 +383,7 @@
 .slc-cpitch__proof-cal { display: inline-flex; color: var(--shub-accent); }
 
 .slc-cpitch__hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
-.slc-cpitch__meta-chip { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--shub-text-muted); font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: var(--shub-radius-pill); border: 1px solid var(--shub-border); }
+.slc-cpitch__meta-chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--shub-text-muted); font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: var(--shub-radius-pill); border: 1px solid var(--shub-border); }
 .slc-cpitch__meta-icon { display: inline-flex; color: var(--shub-accent); }
 /* Chip de fecha de inicio destacado con el tono clarito del color del cliente */
 .slc-cpitch__meta-chip--date {
@@ -508,11 +516,11 @@
 .slc-cpitch__bonuses-cta { display: flex; justify-content: center; margin-top: 40px; }
 .slc-cpitch__bonuses-section .slc-cpitch__btn {
     background: #fff;
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     box-shadow: 0 16px 40px -10px rgba(0,0,0,0.4);
 }
 .slc-cpitch__bonuses-section .slc-cpitch__btn:hover {
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     box-shadow: 0 22px 50px -10px rgba(0,0,0,0.5);
 }
 .slc-cpitch__btn--md { font-size: 14px; padding: 12px 24px; }
@@ -521,18 +529,19 @@
 .slc-cpitch__btn.slc-cpitch__btn--outline {
     background: transparent;
     color: var(--shub-text-title);
-    border: 1.5px solid var(--shub-border);
+    /* Borde con el color principal de la marca (antes gris neutro). */
+    border: 1.5px solid var(--shub-accent);
     box-shadow: none;
 }
 .slc-cpitch__btn.slc-cpitch__btn--outline:hover {
     background: var(--shub-bg-soft);
     color: var(--shub-text-title);
-    border-color: var(--shub-text-muted);
+    border-color: var(--shub-accent);
     box-shadow: none;
     transform: none;
 }
-.slc-cpitch__btn--on-dark { background: #fff; color: var(--shub-accent-dark); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.4); }
-.slc-cpitch__btn--on-dark:hover { color: var(--shub-accent-dark); box-shadow: 0 22px 44px -12px rgba(0,0,0,0.5); }
+.slc-cpitch__btn--on-dark { background: #fff; color: var(--shub-accent-ink); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.4); }
+.slc-cpitch__btn--on-dark:hover { color: var(--shub-accent-ink); box-shadow: 0 22px 44px -12px rgba(0,0,0,0.5); }
 
 .slc-cpitch__deadline { display: inline-flex; align-items: center; gap: 8px; color: #E8590C; font-size: 14px; font-weight: 600; margin-top: 14px; }
 .slc-cpitch__deadline--center { display: flex; justify-content: center; }
@@ -794,7 +803,9 @@
 @media (max-width: 960px) {
     .slc-cpitch__longdesc-grid { grid-template-columns: 1fr; gap: 32px; }
     /* En mobile las columnas se apilan: sin sticky. */
-    .slc-cpitch__longdesc-img-wrap { aspect-ratio: 16 / 7; }
+    /* Proporción cercana a la de desktop (16/10) en vez de una 16/7 muy
+       corta, para no recortar de más las fotos con sujeto (ej. una persona). */
+    .slc-cpitch__longdesc-img-wrap { aspect-ratio: 16 / 10; }
     .slc-cpitch__longdesc-left { position: static; }
 }
 .slc-cpitch__prose { font-size: 16.5px; color: var(--shub-text-body); line-height: 1.75; }
@@ -1257,7 +1268,7 @@
     height: 36px;
     border-radius: 50%;
     background: rgba(var(--shub-accent-rgb), 0.15);
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     font-weight: 700;
     font-size: 14px;
     flex-shrink: 0;
@@ -1918,7 +1929,9 @@ body.slc-waitlist-open { overflow: hidden; }
 /* ── RESPONSIVE ──────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
     .slc-cpitch__reqs-grid { grid-template-columns: 1fr; gap: 40px; }
-    .slc-cpitch__reqs-img-wrap { aspect-ratio: 16 / 7; }
+    /* Igual proporción que en desktop (4/3) para no recortar de más (antes 16/7
+       muy corta, se comía la cabeza en fotos con un sujeto arriba). */
+    .slc-cpitch__reqs-img-wrap { aspect-ratio: 4 / 3; }
     .slc-cpitch__hero-grid { grid-template-columns: 1fr; gap: 40px; }
     .slc-cpitch__hero-title { max-width: none; }
     /* En el layout apilado, la foto del curso va arriba del texto. */
@@ -2044,18 +2057,19 @@ body.slc-waitlist-open { overflow: hidden; }
 .slc-coursepitch .slc-cpitch__btn.slc-cpitch__btn--on-dark,
 .slc-coursepitch .slc-cpitch__bonuses-section .slc-cpitch__btn {
     background: #fff !important;
-    color: var(--shub-accent-dark) !important;
+    color: var(--shub-accent-ink) !important;
 }
 /* Topbar CTA (no es .slc-cpitch__btn): botón claro sobre la barra de color. */
 .slc-coursepitch .slc-cpitch__topbar-cta {
     background: #fff !important;
-    color: var(--shub-accent-dark) !important;
+    color: var(--shub-accent-ink) !important;
 }
 /* Botón secundario outline: transparente con texto de marca; preservamos su
  * cambio de fondo en hover (por eso el override explícito del :hover). */
 .slc-coursepitch .slc-cpitch__btn.slc-cpitch__btn--outline {
     background: transparent !important;
     color: var(--shub-text-title) !important;
+    border-color: var(--shub-accent) !important;
 }
 .slc-coursepitch .slc-cpitch__btn.slc-cpitch__btn--outline:hover {
     background: var(--shub-bg-soft) !important;

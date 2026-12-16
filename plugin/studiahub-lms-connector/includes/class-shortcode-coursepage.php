@@ -1301,10 +1301,16 @@ final class Shortcode_CoursePage {
         // lave sobre blanco; si ya es vivo/oscuro queda idéntico al color.
         $primary_tint_rgb   = self::surface_tint_rgb($primary);
         $secondary_tint_rgb = self::surface_tint_rgb($secondary);
+        // Color de marca garantizado legible como TEXTO sobre blanco (botones
+        // blancos, chips). Si el color es claro, lo oscurece hasta cumplir
+        // contraste; si ya es oscuro, queda igual. Sin esto, un dorado/beige
+        // como texto sobre blanco no se lee (sobre todo en mobile).
+        $primary_ink = self::readable_ink_hex($primary_dark);
 
         $vars = [
             '--shub-accent: '       . $primary,
             '--shub-accent-dark: '  . $primary_dark,
+            '--shub-accent-ink: '   . $primary_ink,
             '--shub-accent-soft: rgba(' . $primary_rgb . ', 0.10)',
             '--shub-accent-rgb: '   . $primary_rgb,
             '--shub-tint-rgb: '     . $primary_tint_rgb,
@@ -1528,6 +1534,25 @@ final class Shortcode_CoursePage {
             return min(999, max(0, (int) $m[1])) . 'px';
         }
         return null;
+    }
+
+    /**
+     * Versión del color de marca garantizada legible como TEXTO sobre blanco:
+     * si es claro, lo oscurece en el mismo tono hasta bajar de una luminancia
+     * objetivo (~AA sobre blanco); si ya es oscuro, lo devuelve igual. Devuelve
+     * hex para usar directo como `color`.
+     */
+    private static function readable_ink_hex(string $hex, float $target = 0.18): string {
+        $hex = ltrim($hex, '#');
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+
+        $k = 1.0;
+        while ($k > 0.2 && self::relative_luminance((int) round($r * $k), (int) round($g * $k), (int) round($b * $k)) > $target) {
+            $k -= 0.05;
+        }
+        return sprintf('#%02X%02X%02X', (int) round($r * $k), (int) round($g * $k), (int) round($b * $k));
     }
 
     /**
