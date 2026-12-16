@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.25.1
+Stable tag: 0.25.2
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,12 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.25.2 =
+* Landing: los tamaños de los títulos ya no se ven afectados por el tema del sitio — siempre se respeta la jerarquía de la plantilla (antes, en sitios con temas opinados como Elementor, los títulos de sección salían tan grandes como el título principal y los títulos menores se agrandaban de más).
+* Landing: los títulos de menor jerarquía (nombre del módulo, nombre del docente y nombre del curso en la tarjeta de precio) usan la tipografía de textos en vez de la de títulos, para que la jerarquía se lea mejor.
+* Landing: en el bloque "Por qué tomar este curso", el título va arriba a lo ancho y la foto y el párrafo arrancan a la misma altura.
+* Landing: la etiqueta "Inscripción abierta" de la barra inferior usa una versión oscurecida del color de la marca (combina con la barra) con el punto verde resaltando.
 
 = 0.25.1 =
 * Landing: en cursos en vivo, híbridos o presenciales, "Inicia" muestra también la hora de inicio (en el huso de la academia). Los cursos on demand siguen mostrando solo la fecha.
