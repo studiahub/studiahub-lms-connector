@@ -16,6 +16,12 @@
     --shub-accent-rgb: 121, 80, 242;
     --shub-secondary: #845EF7;
     --shub-secondary-rgb: 132, 94, 247;
+    /* Tinte de superficie para los degradés de fondo claros. Por defecto == el
+       color de marca; PHP (build_brand_style) lo reemplaza por una versión más
+       profunda SOLO cuando el color de marca es claro, para que los degradés no
+       se laven sobre blanco. En marcas vivas/oscuras es idéntico al accent. */
+    --shub-tint-rgb: 121, 80, 242;
+    --shub-tint2-rgb: 132, 94, 247;
     --shub-cta-grad: linear-gradient(135deg, #7950F2 0%, #5F3DC4 100%);
     --shub-hero-grad: linear-gradient(135deg, rgba(121,80,242,0.06) 0%, rgba(132,94,247,0.10) 60%, rgba(121,80,242,0.04) 100%);
     --shub-avatar-grad: linear-gradient(135deg, #845EF7, #5C7CFA);
@@ -30,6 +36,10 @@
     --shub-radius: 16px;
     --shub-radius-lg: 24px;
     --shub-radius-pill: 999px;
+    /* Redondeo de los botones/CTA. Default = intermedio (14px). PHP lo
+       reemplaza si la academia eligió un estilo en el LMS (cuadrado/
+       intermedio/redondeado); si no eligió nada, queda este. */
+    --shub-btn-radius: 14px;
     --shub-wrap: 1200px;
     --shub-wrap-narrow: 920px;
     --shub-section-y: clamp(88px, 10vw, 132px);
@@ -191,7 +201,7 @@
     background: #fff;
     font-weight: 800;
     font-size: 13px;
-    border-radius: 14px;
+    border-radius: var(--shub-btn-radius, 14px);
     padding: 6px 16px;
     white-space: nowrap;
     transition: transform 150ms ease;
@@ -219,8 +229,8 @@
     padding: var(--shub-section-y) 0;
     position: relative;
     background:
-        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-accent-rgb), 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-secondary-rgb), 0.13), transparent 60%),
+        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint2-rgb), 0.13), transparent 60%),
         #fff;
     background-attachment: fixed;
 }
@@ -289,9 +299,9 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(var(--shub-accent-rgb), 0.10), transparent 70%),
-        radial-gradient(ellipse 60% 40% at 15% 70%, rgba(var(--shub-secondary-rgb), 0.07), transparent 70%),
-        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(var(--shub-accent-rgb), 0.06), transparent 70%);
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(var(--shub-tint-rgb), 0.10), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 15% 70%, rgba(var(--shub-tint2-rgb), 0.07), transparent 70%),
+        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(var(--shub-tint-rgb), 0.06), transparent 70%);
     pointer-events: none;
 }
 .slc-cpitch__hero-grid {
@@ -488,7 +498,7 @@
     color: var(--shub-on-cta, #fff);
     font-weight: 700;
     text-align: center;
-    border-radius: 14px;
+    border-radius: var(--shub-btn-radius, 14px);
     box-shadow: 0 16px 36px -10px rgba(var(--shub-accent-rgb), 0.6);
     transition: transform 150ms ease, box-shadow 150ms ease;
 }
@@ -1042,17 +1052,27 @@
 .slc-cpitch__instructors { display: flex; flex-direction: column; gap: 24px; }
 .slc-cpitch__instructor {
     display: grid;
-    grid-template-columns: 96px 1fr;
+    /* La columna de la foto se ajusta a su ancho (que sigue a su alto). */
+    grid-template-columns: auto 1fr;
     gap: 24px;
-    align-items: center;
+    /* stretch: la foto puede estirarse hasta el alto del texto (ver foto). */
+    align-items: stretch;
     background: #fff;
     border: 1px solid var(--shub-border);
     border-radius: var(--shub-radius-lg);
     padding: 24px 28px;
 }
 .slc-cpitch__instructor-photo {
-    width: 96px;
-    height: 96px;
+    /* La foto crece con el alto del texto, PERO acotada: nunca más chica que
+       96px ni más grande que 168px (bio muy larga ≠ foto gigante). aspect-ratio
+       1 + width auto la mantienen siempre cuadrada → círculo perfecto.
+       align-self:center la centra cuando el texto supera el tope. */
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+    min-height: 96px;
+    max-height: 168px;
+    align-self: center;
     border-radius: 50%;
     overflow: hidden;
     background: var(--shub-avatar-grad);
@@ -1250,8 +1270,8 @@
 .slc-cpitch__pricing-section {
     position: relative;
     background:
-        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-accent-rgb), 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-secondary-rgb), 0.13), transparent 60%),
+        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint2-rgb), 0.13), transparent 60%),
         #fff;
     background-attachment: fixed;
 }

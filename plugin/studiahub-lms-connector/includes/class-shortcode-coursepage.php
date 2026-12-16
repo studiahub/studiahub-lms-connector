@@ -1296,12 +1296,19 @@ final class Shortcode_CoursePage {
         $primary_rgb   = self::hex_to_rgb_str($primary);
         $secondary_rgb = self::hex_to_rgb_str($secondary);
         $primary_dark  = self::darken_hex($primary, 0.15);
+        // Tinte de superficie para los degradés de fondo claros: si el color de
+        // marca es claro, se oscurece en el mismo tono para que el degradé no se
+        // lave sobre blanco; si ya es vivo/oscuro queda idéntico al color.
+        $primary_tint_rgb   = self::surface_tint_rgb($primary);
+        $secondary_tint_rgb = self::surface_tint_rgb($secondary);
 
         $vars = [
             '--shub-accent: '       . $primary,
             '--shub-accent-dark: '  . $primary_dark,
             '--shub-accent-soft: rgba(' . $primary_rgb . ', 0.10)',
             '--shub-accent-rgb: '   . $primary_rgb,
+            '--shub-tint-rgb: '     . $primary_tint_rgb,
+            '--shub-tint2-rgb: '    . $secondary_tint_rgb,
             '--shub-secondary: '    . $secondary,
             '--shub-secondary-rgb: '. $secondary_rgb,
             '--shub-cta-grad: linear-gradient(135deg, ' . $primary . ' 0%, ' . $primary_dark . ' 100%)',
@@ -1311,6 +1318,14 @@ final class Shortcode_CoursePage {
             '--shub-text-body: '    . $body,
             '--shub-on-cta: '       . $on_cta,
         ];
+
+        // Redondeo de botones: la academia lo elige en el LMS (cuadrado /
+        // intermedio / redondeado). Si no hay valor válido, NO emitimos la var y
+        // queda el default del CSS (14px, el intermedio actual).
+        $btn_radius = self::button_radius_css((string) ($branding['buttonRadius'] ?? ''));
+        if ($btn_radius !== null) {
+            $vars[] = '--shub-btn-radius: ' . $btn_radius;
+        }
 
         if ($font !== '' && $font !== 'default') {
             // Quote families con espacios para que CSS las parsee bien.
@@ -1486,6 +1501,73 @@ final class Shortcode_CoursePage {
         $g = max(0, (int) (hexdec(substr($hex, 2, 2)) * (1 - $amount)));
         $b = max(0, (int) (hexdec(substr($hex, 4, 2)) * (1 - $amount)));
         return sprintf('#%02X%02X%02X', $r, $g, $b);
+    }
+
+    /**
+     * Mapea el estilo de redondeo de botones elegido en el LMS a un valor CSS.
+     * Acepta tokens (ES/EN) o un número de px explícito. Devuelve null si no hay
+     * valor válido, para que el CSS use su default (14px, el intermedio actual).
+     */
+    private static function button_radius_css(string $value): ?string {
+        $value = strtolower(trim($value));
+        switch ($value) {
+            case 'square':
+            case 'cuadrado':
+                return '4px';
+            case 'intermediate':
+            case 'intermedio':
+            case 'default':
+                return '14px';
+            case 'rounded':
+            case 'pill':
+            case 'redondeado':
+                return '999px';
+        }
+        // Valor numérico explícito en px (acotado 0–999).
+        if (preg_match('/^(\d{1,3})(?:px)?$/', $value, $m)) {
+            return min(999, max(0, (int) $m[1])) . 'px';
+        }
+        return null;
+    }
+
+    /**
+     * Luminancia relativa (WCAG) de un color, en [0,1].
+     */
+    private static function relative_luminance(int $r, int $g, int $b): float {
+        $lin = static function (int $c): float {
+            $c /= 255;
+            return $c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * $lin($r) + 0.7152 * $lin($g) + 0.0722 * $lin($b);
+    }
+
+    /**
+     * Devuelve el "r, g, b" a usar en los degradés de fondo claros (sobre
+     * blanco). Si el color de marca es claro, lo oscurece en el MISMO tono
+     * (multiplica canales, preserva hue) hasta que su luminancia baja a un
+     * objetivo — así un dorado/beige a 10% deja de ser invisible sobre blanco.
+     * Si el color ya es vivo/oscuro (luminancia <= objetivo), lo devuelve igual,
+     * por lo que las marcas que ya se ven bien no cambian en nada.
+     */
+    private static function surface_tint_rgb(string $hex, float $gate = 0.34, float $target = 0.22): string {
+        $hex = ltrim($hex, '#');
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+
+        // Solo intervenimos colores CLARAMENTE claros (por encima del umbral).
+        // Vivos/medios/oscuros (violeta, verde, celeste, slate…) quedan intactos.
+        if (self::relative_luminance($r, $g, $b) <= $gate) {
+            return $r . ', ' . $g . ', ' . $b;
+        }
+
+        $k = 1.0;
+        // Oscurece de a pasos hasta alcanzar el objetivo (o un piso de k para no
+        // llegar a casi-negro). Pocas iteraciones: termina enseguida.
+        while ($k > 0.3 && self::relative_luminance((int) round($r * $k), (int) round($g * $k), (int) round($b * $k)) > $target) {
+            $k -= 0.05;
+        }
+        return (int) round($r * $k) . ', ' . (int) round($g * $k) . ', ' . (int) round($b * $k);
     }
 
 }

@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.25.2
+Stable tag: 0.25.3
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,11 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.25.3 =
+* Landing: la foto del docente crece con el largo de su bio, de forma controlada (mínimo y máximo), para que las bios largas no queden con una foto chica ni una gigante.
+* Landing: en academias con un color de marca claro, los degradés de fondo ya no se lavan sobre blanco — se usa automáticamente un tono del mismo color más profundo solo para los fondos. Las academias con colores vivos no cambian.
+* Landing: el redondeo de los botones ahora se puede definir desde el LMS (`branding.buttonRadius`: cuadrado / intermedio / redondeado). Si no se define, queda el intermedio actual. Sin cambios visibles hasta que se configure.
 
 = 0.25.2 =
 * Landing: los tamaños de los títulos ya no se ven afectados por el tema del sitio — siempre se respeta la jerarquía de la plantilla (antes, en sitios con temas opinados como Elementor, los títulos de sección salían tan grandes como el título principal y los títulos menores se agrandaban de más).

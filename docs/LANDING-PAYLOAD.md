@@ -123,6 +123,7 @@ Convención de columnas: **Dónde** = en qué shortcode se usa (`ambos` / `pitch
 | `branding.secondaryColor` | hex | CSS var de acento (pitch). |
 | `branding.fontFamily` | string | Google Font; si no está disponible se ignora (en prod, la tipografía se hereda de Elementor). |
 | `branding.fonts` | object \| null | `{ heading, body }` de la sección "Tipografías" del LMS (cada una `{ source: "google", family, weights? }` o `{ source: "upload", family, files: [{ url, weight, style }] }`). Si viene, **le gana a Elementor** en la landing pitch: títulos = `heading` (o `body` si falta), textos = `body`. Sin `fonts`, todo sigue heredando de Elementor. |
+| `branding.buttonRadius` | string \| null | Redondeo de los botones/CTA. Tokens: `square` (~4px), `intermediate` (14px, el default actual), `pill` (totalmente redondeado); también acepta un número de px. Si viene `null`/vacío/inválido, queda el intermedio (14px). Se inyecta como la CSS var `--shub-btn-radius`. |
 | `branding.logoUrl` | url \| null | Logo del tenant. Reservado — estos dos shortcodes hoy no lo renderizan. |
 
 ---
