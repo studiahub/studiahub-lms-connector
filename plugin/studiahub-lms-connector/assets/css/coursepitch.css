@@ -139,7 +139,11 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 50;
+    /* z-index alto (misma liga que .slc-cpitch__sticky, debajo del modal 10050):
+       es una barra de conversión y no puede quedar tapada por elementos fijos
+       del sitio del cliente (ej. un contenedor sticky de Elementor con z-index
+       100 la tapaba en mobile y el botón "desaparecía"). */
+    z-index: 9990;
     /* Oculta abajo hasta que el hero sale de vista (ver JS). Se fija abajo,
        no arriba, porque el menú sticky del sitio del cliente taparía la de
        arriba y la barra perdería su función. */
