@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.25.4
+Stable tag: 0.25.5
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,10 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.25.5 =
+* Landing: en mobile, la barra de countdown ("El curso comienza en…") separa mejor el botón del contador, que antes quedaban muy pegados.
+* Landing: los degradés de fondo (hero y secciones) ahora usan solo el color principal de la marca. Antes también usaban el secundario, y en academias con un secundario oscuro (azul marino, negro) eso se veía como una sombra gris de fondo.
 
 = 0.25.4 =
 * Landing: el texto de los botones blancos (como el de la barra de inscripción) ahora se lee siempre, también en mobile y en academias con un color de marca claro (antes podía quedar casi invisible).
