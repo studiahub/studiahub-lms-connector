@@ -36,6 +36,34 @@ Ver docs/INSTALL.md para el detalle del flujo de conexión.
 = 0.26.0 =
 * Landing: si el curso tiene una fecha fija de fin de acceso, la landing muestra "Acceso hasta el 16 de diciembre de 2026" (último día con acceso, en el huso de la academia).
 
+= 0.25.7 =
+* Landing: la barra de countdown ahora se ubica por debajo de los botones flotantes de chat (ej. la burbuja de WhatsApp de Joinchat), para no taparlos. Sigue quedando por encima de los elementos fijos del tema, así que el botón "Reservar mi lugar" se mantiene visible.
+
+= 0.25.6 =
+* Landing: la barra de countdown ("El curso comienza en…") ahora se muestra por encima de los elementos fijos del sitio. En algunas academias un elemento fijo del tema (ej. un contenedor de Elementor) le quedaba encima en mobile y el botón "Reservar mi lugar" parecía vacío/invisible.
+
+= 0.25.5 =
+* Landing: en mobile, la barra de countdown ("El curso comienza en…") separa mejor el botón del contador, que antes quedaban muy pegados.
+* Landing: los degradés de fondo (hero y secciones) ahora usan solo el color principal de la marca. Antes también usaban el secundario, y en academias con un secundario oscuro (azul marino, negro) eso se veía como una sombra gris de fondo.
+
+= 0.25.4 =
+* Landing: el texto de los botones blancos (como el de la barra de inscripción) ahora se lee siempre, también en mobile y en academias con un color de marca claro (antes podía quedar casi invisible).
+* Landing: el hero toma un poco más de presencia del color de la marca en el fondo, para que no quede tan blanco (sobre todo en marcas claras).
+* Landing: en mobile, las fotos de "La propuesta" y Requisitos mantienen una proporción parecida a la de escritorio, así no se recortan de más (antes se podía cortar la parte importante de la imagen).
+* Landing: los chips de datos del curso (modalidad, nivel, módulos, etc.) ahora tienen fondo blanco, para que no se pierdan sobre el fondo con tinte de marca del hero.
+* Landing: el botón secundario del hero ("¿Qué incluye?") ahora tiene el borde del color principal de la marca, en vez de un gris neutro, para que combine con el botón principal.
+
+= 0.25.3 =
+* Landing: la foto del docente crece con el largo de su bio, de forma controlada (mínimo y máximo), para que las bios largas no queden con una foto chica ni una gigante.
+* Landing: en academias con un color de marca claro, los degradés de fondo ya no se lavan sobre blanco — se usa automáticamente un tono del mismo color más profundo solo para los fondos. Las academias con colores vivos no cambian.
+* Landing: el redondeo de los botones ahora se puede definir desde el LMS (`branding.buttonRadius`: cuadrado / intermedio / redondeado). Si no se define, queda el intermedio actual. Sin cambios visibles hasta que se configure.
+
+= 0.25.2 =
+* Landing: los tamaños de los títulos ya no se ven afectados por el tema del sitio — siempre se respeta la jerarquía de la plantilla (antes, en sitios con temas opinados como Elementor, los títulos de sección salían tan grandes como el título principal y los títulos menores se agrandaban de más).
+* Landing: los títulos de menor jerarquía (nombre del módulo, nombre del docente y nombre del curso en la tarjeta de precio) usan la tipografía de textos en vez de la de títulos, para que la jerarquía se lea mejor.
+* Landing: en el bloque "Por qué tomar este curso", el título va arriba a lo ancho y la foto y el párrafo arrancan a la misma altura.
+* Landing: la etiqueta "Inscripción abierta" de la barra inferior usa una versión oscurecida del color de la marca (combina con la barra) con el punto verde resaltando.
+
 = 0.25.1 =
 * Landing: en cursos en vivo, híbridos o presenciales, "Inicia" muestra también la hora de inicio (en el huso de la academia). Los cursos on demand siguen mostrando solo la fecha.
 

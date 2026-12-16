@@ -12,10 +12,20 @@
     /* Mismos defaults que coursepage — se sobreescriben inline */
     --shub-accent: #7950F2;
     --shub-accent-dark: #5F3DC4;
+    /* Color de marca legible como TEXTO sobre blanco (botones blancos, chips).
+       PHP lo oscurece si la marca es clara; en marcas oscuras == accent-dark.
+       NO tocar este default acá; el replace_all de abajo no debe pisarlo. */
+    --shub-accent-ink: #5F3DC4;
     --shub-accent-soft: rgba(121, 80, 242, 0.10);
     --shub-accent-rgb: 121, 80, 242;
     --shub-secondary: #845EF7;
     --shub-secondary-rgb: 132, 94, 247;
+    /* Tinte de superficie para los degradés de fondo claros. Por defecto == el
+       color de marca; PHP (build_brand_style) lo reemplaza por una versión más
+       profunda SOLO cuando el color de marca es claro, para que los degradés no
+       se laven sobre blanco. En marcas vivas/oscuras es idéntico al accent. */
+    --shub-tint-rgb: 121, 80, 242;
+    --shub-tint2-rgb: 132, 94, 247;
     --shub-cta-grad: linear-gradient(135deg, #7950F2 0%, #5F3DC4 100%);
     --shub-hero-grad: linear-gradient(135deg, rgba(121,80,242,0.06) 0%, rgba(132,94,247,0.10) 60%, rgba(121,80,242,0.04) 100%);
     --shub-avatar-grad: linear-gradient(135deg, #845EF7, #5C7CFA);
@@ -30,6 +40,10 @@
     --shub-radius: 16px;
     --shub-radius-lg: 24px;
     --shub-radius-pill: 999px;
+    /* Redondeo de los botones/CTA. Default = intermedio (14px). PHP lo
+       reemplaza si la academia eligió un estilo en el LMS (cuadrado/
+       intermedio/redondeado); si no eligió nada, queda este. */
+    --shub-btn-radius: 14px;
     --shub-wrap: 1200px;
     --shub-wrap-narrow: 920px;
     --shub-section-y: clamp(88px, 10vw, 132px);
@@ -125,7 +139,12 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 50;
+    /* z-index pensado para quedar POR ENCIMA de elementos fijos del sitio
+       (ej. un contenedor sticky de Elementor con z-index ~100 que tapaba el
+       botón en mobile) pero POR DEBAJO de los widgets flotantes de chat/soporte
+       (ej. el botón de WhatsApp de Joinchat usa z-index 9000). 8000 cumple las
+       dos cosas sin tapar la burbuja de WhatsApp. */
+    z-index: 8000;
     /* Oculta abajo hasta que el hero sale de vista (ver JS). Se fija abajo,
        no arriba, porque el menú sticky del sitio del cliente taparía la de
        arriba y la barra perdería su función. */
@@ -159,8 +178,13 @@
     letter-spacing: 0.6px;
     text-transform: uppercase;
     color: #fff;
-    background: rgba(22, 199, 132, 0.18);
-    border: 1px solid rgba(22, 199, 132, 0.35);
+    /* Fondo = color de marca MUY oscurecido (mezcla con negro). Así el chip
+       es siempre una versión profunda del mismo color de la barra —combina en
+       vez de meter un verde ajeno— y lee sobre CUALQUIER color de cliente
+       (violeta, tierra/claro, etc.) sin lavarse. El puntito queda verde
+       (.slc-cpitch__live-dot) para que contraste y marque el "en vivo". */
+    background: color-mix(in srgb, var(--shub-accent), #000 62%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: var(--shub-radius-pill);
     padding: 4px 12px 4px 10px;
 }
@@ -182,23 +206,25 @@
 .slc-cpitch__cd-unit b { font-size: 15px; font-weight: 800; }
 .slc-cpitch__cd-unit i { font-style: normal; font-size: 11px; font-weight: 600; opacity: 0.7; }
 .slc-cpitch__topbar-cta {
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     background: #fff;
     font-weight: 800;
     font-size: 13px;
-    border-radius: 14px;
+    border-radius: var(--shub-btn-radius, 14px);
     padding: 6px 16px;
     white-space: nowrap;
     transition: transform 150ms ease;
 }
-.slc-cpitch__topbar-cta:hover { transform: translateY(-1px); color: var(--shub-accent-dark); }
+.slc-cpitch__topbar-cta:hover { transform: translateY(-1px); color: var(--shub-accent-ink); }
 @media (max-width: 640px) {
-    /* En mobile la barra se apila y queda todo centrado; el botón se muestra. */
+    /* En mobile la barra se apila y queda todo centrado; el botón se muestra.
+       El badge "Inscripción abierta" se oculta, así que la columna son dos
+       elementos (timer y botón): un gap más holgado los despega. */
     .slc-cpitch__topbar-inner {
         flex-direction: column;
         justify-content: center;
-        gap: 8px;
-        padding: 10px 16px;
+        gap: 14px;
+        padding: 12px 16px;
         font-size: 12.5px;
     }
     .slc-cpitch__topbar-live { display: none; }
@@ -214,8 +240,8 @@
     padding: var(--shub-section-y) 0;
     position: relative;
     background:
-        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-accent-rgb), 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-secondary-rgb), 0.13), transparent 60%),
+        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint-rgb), 0.11), transparent 60%),
         #fff;
     background-attachment: fixed;
 }
@@ -277,16 +303,20 @@
 .slc-cpitch__hero {
     position: relative;
     padding: clamp(64px, 8vw, 112px) 0;
-    background: #fff;
+    /* Lavado sólido tenue del color de marca (vía tinte inteligente) para que
+       el hero tenga presencia de marca y no quede blanco plano. Sobre marcas
+       claras el tinte ya viene oscurecido, así que el lavado se percibe; sobre
+       marcas vivas queda un velo muy sutil. */
+    background: rgba(var(--shub-tint-rgb), 0.06);
     overflow: hidden;
 }
 .slc-cpitch__hero-bg {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(var(--shub-accent-rgb), 0.10), transparent 70%),
-        radial-gradient(ellipse 60% 40% at 15% 70%, rgba(var(--shub-secondary-rgb), 0.07), transparent 70%),
-        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(var(--shub-accent-rgb), 0.06), transparent 70%);
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(var(--shub-tint-rgb), 0.16), transparent 72%),
+        radial-gradient(ellipse 60% 50% at 10% 75%, rgba(var(--shub-tint-rgb), 0.12), transparent 74%),
+        radial-gradient(ellipse 55% 55% at 94% 85%, rgba(var(--shub-tint-rgb), 0.10), transparent 74%);
     pointer-events: none;
 }
 .slc-cpitch__hero-grid {
@@ -313,7 +343,7 @@
 }
 .slc-cpitch__pretitle-cat {
     background: rgba(var(--shub-accent-rgb), 0.08);
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     font-size: 13px;
     font-weight: 600;
     padding: 8px 16px;
@@ -360,7 +390,7 @@
 .slc-cpitch__proof-cal { display: inline-flex; color: var(--shub-accent); }
 
 .slc-cpitch__hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
-.slc-cpitch__meta-chip { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--shub-text-muted); font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: var(--shub-radius-pill); border: 1px solid var(--shub-border); }
+.slc-cpitch__meta-chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--shub-text-muted); font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: var(--shub-radius-pill); border: 1px solid var(--shub-border); }
 .slc-cpitch__meta-icon { display: inline-flex; color: var(--shub-accent); }
 /* Chip de fecha de inicio destacado con el tono clarito del color del cliente */
 .slc-cpitch__meta-chip--date {
@@ -483,7 +513,7 @@
     color: var(--shub-on-cta, #fff);
     font-weight: 700;
     text-align: center;
-    border-radius: 14px;
+    border-radius: var(--shub-btn-radius, 14px);
     box-shadow: 0 16px 36px -10px rgba(var(--shub-accent-rgb), 0.6);
     transition: transform 150ms ease, box-shadow 150ms ease;
 }
@@ -493,11 +523,11 @@
 .slc-cpitch__bonuses-cta { display: flex; justify-content: center; margin-top: 40px; }
 .slc-cpitch__bonuses-section .slc-cpitch__btn {
     background: #fff;
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     box-shadow: 0 16px 40px -10px rgba(0,0,0,0.4);
 }
 .slc-cpitch__bonuses-section .slc-cpitch__btn:hover {
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     box-shadow: 0 22px 50px -10px rgba(0,0,0,0.5);
 }
 .slc-cpitch__btn--md { font-size: 14px; padding: 12px 24px; }
@@ -506,18 +536,19 @@
 .slc-cpitch__btn.slc-cpitch__btn--outline {
     background: transparent;
     color: var(--shub-text-title);
-    border: 1.5px solid var(--shub-border);
+    /* Borde con el color principal de la marca (antes gris neutro). */
+    border: 1.5px solid var(--shub-accent);
     box-shadow: none;
 }
 .slc-cpitch__btn.slc-cpitch__btn--outline:hover {
     background: var(--shub-bg-soft);
     color: var(--shub-text-title);
-    border-color: var(--shub-text-muted);
+    border-color: var(--shub-accent);
     box-shadow: none;
     transform: none;
 }
-.slc-cpitch__btn--on-dark { background: #fff; color: var(--shub-accent-dark); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.4); }
-.slc-cpitch__btn--on-dark:hover { color: var(--shub-accent-dark); box-shadow: 0 22px 44px -12px rgba(0,0,0,0.5); }
+.slc-cpitch__btn--on-dark { background: #fff; color: var(--shub-accent-ink); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.4); }
+.slc-cpitch__btn--on-dark:hover { color: var(--shub-accent-ink); box-shadow: 0 22px 44px -12px rgba(0,0,0,0.5); }
 
 .slc-cpitch__deadline { display: inline-flex; align-items: center; gap: 8px; color: #E8590C; font-size: 14px; font-weight: 600; margin-top: 14px; }
 .slc-cpitch__deadline--center { display: flex; justify-content: center; }
@@ -779,7 +810,9 @@
 @media (max-width: 960px) {
     .slc-cpitch__longdesc-grid { grid-template-columns: 1fr; gap: 32px; }
     /* En mobile las columnas se apilan: sin sticky. */
-    .slc-cpitch__longdesc-img-wrap { aspect-ratio: 16 / 7; }
+    /* Proporción cercana a la de desktop (16/10) en vez de una 16/7 muy
+       corta, para no recortar de más las fotos con sujeto (ej. una persona). */
+    .slc-cpitch__longdesc-img-wrap { aspect-ratio: 16 / 10; }
     .slc-cpitch__longdesc-left { position: static; }
 }
 .slc-cpitch__prose { font-size: 16.5px; color: var(--shub-text-body); line-height: 1.75; }
@@ -1037,17 +1070,27 @@
 .slc-cpitch__instructors { display: flex; flex-direction: column; gap: 24px; }
 .slc-cpitch__instructor {
     display: grid;
-    grid-template-columns: 96px 1fr;
+    /* La columna de la foto se ajusta a su ancho (que sigue a su alto). */
+    grid-template-columns: auto 1fr;
     gap: 24px;
-    align-items: center;
+    /* stretch: la foto puede estirarse hasta el alto del texto (ver foto). */
+    align-items: stretch;
     background: #fff;
     border: 1px solid var(--shub-border);
     border-radius: var(--shub-radius-lg);
     padding: 24px 28px;
 }
 .slc-cpitch__instructor-photo {
-    width: 96px;
-    height: 96px;
+    /* La foto crece con el alto del texto, PERO acotada: nunca más chica que
+       96px ni más grande que 168px (bio muy larga ≠ foto gigante). aspect-ratio
+       1 + width auto la mantienen siempre cuadrada → círculo perfecto.
+       align-self:center la centra cuando el texto supera el tope. */
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+    min-height: 96px;
+    max-height: 168px;
+    align-self: center;
     border-radius: 50%;
     overflow: hidden;
     background: var(--shub-avatar-grad);
@@ -1232,7 +1275,7 @@
     height: 36px;
     border-radius: 50%;
     background: rgba(var(--shub-accent-rgb), 0.15);
-    color: var(--shub-accent-dark);
+    color: var(--shub-accent-ink);
     font-weight: 700;
     font-size: 14px;
     flex-shrink: 0;
@@ -1245,8 +1288,8 @@
 .slc-cpitch__pricing-section {
     position: relative;
     background:
-        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-accent-rgb), 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-secondary-rgb), 0.13), transparent 60%),
+        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint-rgb), 0.11), transparent 60%),
         #fff;
     background-attachment: fixed;
 }
@@ -1893,7 +1936,9 @@ body.slc-waitlist-open { overflow: hidden; }
 /* ── RESPONSIVE ──────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
     .slc-cpitch__reqs-grid { grid-template-columns: 1fr; gap: 40px; }
-    .slc-cpitch__reqs-img-wrap { aspect-ratio: 16 / 7; }
+    /* Igual proporción que en desktop (4/3) para no recortar de más (antes 16/7
+       muy corta, se comía la cabeza en fotos con un sujeto arriba). */
+    .slc-cpitch__reqs-img-wrap { aspect-ratio: 4 / 3; }
     .slc-cpitch__hero-grid { grid-template-columns: 1fr; gap: 40px; }
     .slc-cpitch__hero-title { max-width: none; }
     /* En el layout apilado, la foto del curso va arriba del texto. */
@@ -2019,18 +2064,19 @@ body.slc-waitlist-open { overflow: hidden; }
 .slc-coursepitch .slc-cpitch__btn.slc-cpitch__btn--on-dark,
 .slc-coursepitch .slc-cpitch__bonuses-section .slc-cpitch__btn {
     background: #fff !important;
-    color: var(--shub-accent-dark) !important;
+    color: var(--shub-accent-ink) !important;
 }
 /* Topbar CTA (no es .slc-cpitch__btn): botón claro sobre la barra de color. */
 .slc-coursepitch .slc-cpitch__topbar-cta {
     background: #fff !important;
-    color: var(--shub-accent-dark) !important;
+    color: var(--shub-accent-ink) !important;
 }
 /* Botón secundario outline: transparente con texto de marca; preservamos su
  * cambio de fondo en hover (por eso el override explícito del :hover). */
 .slc-coursepitch .slc-cpitch__btn.slc-cpitch__btn--outline {
     background: transparent !important;
     color: var(--shub-text-title) !important;
+    border-color: var(--shub-accent) !important;
 }
 .slc-coursepitch .slc-cpitch__btn.slc-cpitch__btn--outline:hover {
     background: var(--shub-bg-soft) !important;
@@ -2046,3 +2092,71 @@ body.slc-waitlist-open { overflow: hidden; }
  * su tamaño natural (height:auto, que es justo lo que el tema espera de las
  * <img>), así que no hay ratio ni height forzados que el tema pueda pisar. El
  * border-radius sí va con !important (arriba) porque el tema resetea <img>. */
+
+/* ── DEFENSIVE LAYER: escala tipográfica de títulos contra Elementor/theme ──
+ * Los temas opinados (p.ej. el "kit" global de Elementor: `.elementor-kit-N h2
+ * {font-size:3rem}`, `h3{2.4rem}`) definen los tamaños de h1–h6 con specificity
+ * `.clase etiqueta` (0,1,1). Nuestras clases base son 0,1,0 y NO llevaban
+ * !important en el tamaño, así que el tema las pisaba y aplanaba TODA la
+ * jerarquía: en un tenant real los H2 salían ~48px (≈ el H1) y los H3 "menores"
+ * (módulo, docente, curso en el pricing) saltaban a ~38px. En cambio en un tema
+ * no opinado (Hello Elementor) nuestra escala pasaba intacta — de ahí que
+ * algunos sitios "tomaran bien" los tamaños y otros no.
+ *
+ * Acá re-afirmamos la escala con `.slc-coursepitch` + !important (0,2,0
+ * !important) para que NINGÚN tema pueda pisarla. Solo tocamos tipografía
+ * (tamaño / alto de línea / tracking / familia), NO márgenes ni layout, para no
+ * romper los overrides responsive. Estos valores son la fuente de verdad: deben
+ * coincidir con las clases base de más arriba. Mismo criterio que ya usábamos
+ * para defender la familia/peso de los headings y el color de los CTA. */
+.slc-coursepitch .slc-cpitch__hero-title {
+    font-size: clamp(36px, 5.2vw, 62px) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.035em !important;
+}
+.slc-coursepitch .slc-cpitch__h2 {
+    font-size: clamp(28px, 3.4vw, 42px) !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em !important;
+}
+.slc-coursepitch .slc-cpitch__outcomes-h3 {
+    font-size: clamp(20px, 2.4vw, 28px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+}
+.slc-coursepitch .slc-cpitch__outcome-title {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+}
+.slc-coursepitch .slc-cpitch__bonus-title {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+}
+
+/* ── Jerarquía menor → tipografía de PÁRRAFO ───────────────────────────────
+ * El nombre del módulo, el nombre del docente y el nombre del curso en la
+ * tarjeta de pricing son una jerarquía menor: van en la fuente de párrafo (no
+ * en la display/serif de títulos) para que la jerarquía respire y lo serif
+ * quede reservado a los títulos grandes. Pisan la familia y el peso que el
+ * bloque h1–h6 (!important, specificity 0,1,1) les fuerza, ganando con 0,2,0. */
+.slc-coursepitch .slc-cpitch__module-title,
+.slc-coursepitch .slc-cpitch__instructor-name,
+.slc-coursepitch .slc-cpitch__pricing-course-title {
+    font-family: var(--shub-font-body, var(--e-global-typography-text-font-family, var(--shub-font, inherit))) !important;
+    font-weight: 700 !important;
+}
+.slc-coursepitch .slc-cpitch__module-title {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+    letter-spacing: normal !important;
+}
+.slc-coursepitch .slc-cpitch__instructor-name {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+    letter-spacing: normal !important;
+}
+.slc-coursepitch .slc-cpitch__pricing-course-title {
+    font-size: clamp(20px, 2.2vw, 26px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+}
