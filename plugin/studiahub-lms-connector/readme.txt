@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.25.6
+Stable tag: 0.25.7
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,9 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.25.7 =
+* Landing: la barra de countdown ahora se ubica por debajo de los botones flotantes de chat (ej. la burbuja de WhatsApp de Joinchat), para no taparlos. Sigue quedando por encima de los elementos fijos del tema, así que el botón "Reservar mi lugar" se mantiene visible.
 
 = 0.25.6 =
 * Landing: la barra de countdown ("El curso comienza en…") ahora se muestra por encima de los elementos fijos del sitio. En algunas academias un elemento fijo del tema (ej. un contenedor de Elementor) le quedaba encima en mobile y el botón "Reservar mi lugar" parecía vacío/invisible.
