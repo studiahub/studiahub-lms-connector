@@ -62,3 +62,9 @@ Detalle completo en **[docs/observabilidad-landing.md](docs/observabilidad-landi
 
 ## Estilo
 Comentarios en español; código y nombres en inglés. No over-engineer. Antes de un release, confirmar con el usuario (impacta a todos los clientes).
+
+## Historial de cambios
+
+- El historial (versiones, features terminadas, fixes, bitácoras de sesión) va en la sección Changelog de `plugin/studiahub-lms-connector/readme.txt`, con la versión de cada release. **No se agrega en este archivo**, porque se carga entero en cada sesión.
+- Acá van solo las reglas vigentes. Si un cambio deja una regla nueva, se suma en una línea.
+- El historial no se lee entero: buscá por versión, archivo o tema cuando haga falta.
