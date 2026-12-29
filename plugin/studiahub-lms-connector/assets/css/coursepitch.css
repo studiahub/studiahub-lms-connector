@@ -790,6 +790,9 @@
     object-fit: cover;
     display: block;
 }
+/* Con video el marco va en 16:9, la proporción del player. En 16:10 el iframe
+   queda más alto que el video y el player (ej. DynTube) deja una franja negra. */
+.slc-cpitch__longdesc-img-wrap.slc-cpitch__longdesc-img-wrap--video { aspect-ratio: 16 / 9; }
 .slc-cpitch__longdesc-trailer {
     width: 100%;
     height: 100%;

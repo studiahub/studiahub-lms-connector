@@ -416,7 +416,7 @@ final class Shortcode_CoursePitch {
                     <div class="slc-cpitch__longdesc-grid<?php echo ($trailer === null && $landing_image_url === '') ? ' slc-cpitch__longdesc-grid--no-media' : ''; ?>">
                         <?php if ($trailer !== null || $landing_image_url !== ''): ?>
                         <div class="slc-cpitch__longdesc-left">
-                            <div class="slc-cpitch__longdesc-img-wrap">
+                            <div class="slc-cpitch__longdesc-img-wrap<?php echo $trailer !== null ? ' slc-cpitch__longdesc-img-wrap--video' : ''; ?>">
                                 <?php if ($trailer !== null):
                                     $facade_thumb = $trailer['thumb'] !== '' ? $trailer['thumb'] : $landing_image_url;
                                 ?>
