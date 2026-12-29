@@ -15,6 +15,8 @@ final class Events_CPT {
     public const REWRITE_OPTION = 'slc_rewrite_version';
     public const ENABLED_OPTION = 'slc_events_enabled';
     public const REWRITE_SLUG   = 'eventos';
+    /** Va en "ID de la consulta" del Loop Grid. Cambiarlo rompe el orden en los sitios que ya lo usan. */
+    public const ELEMENTOR_QUERY_ID = 'studiahub_eventos';
 
     /** Tipos de meta: 'text' | 'rich' | 'url' | 'int'. Clave real: slc_event_<key>. */
     public const META_FIELDS = [
@@ -56,7 +58,21 @@ final class Events_CPT {
         add_action('init', [self::class, 'register_meta']);
         add_action('init', [self::class, 'maybe_flush_rewrite'], 99);
         add_action('admin_notices', [self::class, 'render_admin_notice']);
+        add_action('elementor/query/' . self::ELEMENTOR_QUERY_ID, [self::class, 'order_elementor_query']);
         Events_Cleanup::register_hooks();
+    }
+
+    /**
+     * El Loop Grid de Elementor no permite ordenar por meta: su "Fecha" es la
+     * de creación del post. Con este Query ID se ordena por el inicio del evento,
+     * el próximo primero. El desempate por ID evita que dos eventos a la misma
+     * hora se repitan o se salteen entre páginas.
+     *
+     * @param \WP_Query $query
+     */
+    public static function order_elementor_query($query): void {
+        $query->set('meta_key', self::meta_key('starts_at'));
+        $query->set('orderby', ['meta_value_num' => 'ASC', 'ID' => 'ASC']);
     }
 
     /**

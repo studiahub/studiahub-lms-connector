@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.27.1
+Stable tag: 0.28.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,9 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.28.0 =
+* Eventos: el listado armado con el Loop Grid de Elementor se puede ordenar por la fecha del evento. En Consulta, escribir `studiahub_eventos` en "ID de la consulta".
 
 = 0.27.1 =
 * Ventas: al mandar un pedido a la papelera de WooCommerce, deja de contar como venta en el LMS. Si se restaura, vuelve a contar. El acceso del alumno no cambia. Los sitios ya conectados se actualizan solos.

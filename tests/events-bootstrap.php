@@ -25,7 +25,8 @@ namespace {
     }
     function get_post_meta($id, $k, $single = false) { return $GLOBALS['slc_meta'][$id][$k] ?? ''; }
     function get_the_title($id) { return $GLOBALS['slc_meta'][$id]['__title'] ?? ''; }
-    function add_action() {}
+    $GLOBALS['slc_actions'] = [];
+    function add_action($hook, $cb) { $GLOBALS['slc_actions'][$hook] = $cb; return true; }
     function add_shortcode() {}
     function is_wp_error($x) { return $x instanceof WP_Error; }
     function wp_json_encode($x) { return json_encode($x); }
