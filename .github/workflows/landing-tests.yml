@@ -43,6 +43,8 @@ jobs:
         run: php tests/events-sync-gate.php
       - name: Test events cleanup and redirect
         run: php tests/events-cleanup.php
+      - name: Test events Elementor query order
+        run: php tests/events-elementor-query.php
       - name: Test course combos endpoint
         run: php tests/course-combos.php
       - name: Test WooCommerce webhook topics

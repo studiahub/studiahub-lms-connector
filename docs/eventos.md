@@ -71,12 +71,12 @@ El listado ("Próximas fechas") es un widget Shortcode con `[studiahub_events]`.
 
 ## Listado con Elementor (Loop Grid)
 
-Como el cron borra los eventos pasados, el Loop Grid no necesita filtrar por fecha ni Query ID: alcanza con ordenar.
+Como el cron borra los eventos pasados, el Loop Grid no necesita filtrar por fecha: alcanza con ordenar. El "Ordenar por: Fecha" de Elementor usa la fecha de creación del post, no la del evento, y el widget no permite ordenar por meta. Para eso está el Query ID (plugin 0.28.0 o superior).
 
 1. Loop Grid → Query → Source: **Eventos** (`studiahub_evento`).
-2. Order by: **Meta Value Num**, Meta Key `slc_event_starts_at`, Order: **ASC** (el próximo primero).
+2. Query ID ("ID de la consulta"): `studiahub_eventos`. Ordena por inicio del evento, el próximo primero, e ignora lo elegido en "Ordenar por" y "Ordenamiento".
 3. Dentro del item, Dynamic Tags → Custom Field con las metas de la tabla de arriba.
 
 ## Tests
 
-`php tests/events-payload-validation.php`, `events-cta-url.php`, `events-upcoming.php`, `events-field-escaping.php`, `events-sync-gate.php`, `events-cleanup.php` (corren en `landing-tests.yml`).
+`php tests/events-payload-validation.php`, `events-cta-url.php`, `events-upcoming.php`, `events-field-escaping.php`, `events-sync-gate.php`, `events-cleanup.php`, `events-elementor-query.php` (corren en `landing-tests.yml`).
