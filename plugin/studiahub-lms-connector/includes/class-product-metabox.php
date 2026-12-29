@@ -30,6 +30,20 @@ final class Product_Metabox {
         add_action('add_meta_boxes_product', [self::class, 'add_box']);
         add_action('save_post_product', [self::class, 'save'], 10, 2);
         add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
+        add_filter('woocommerce_duplicate_product_exclude_meta', [self::class, 'exclude_duplicate_meta']);
+    }
+
+    /**
+     * "Duplicar" de WooCommerce copiaba `_lms_course_id` y la copia se hacía
+     * pasar por el producto propio del curso. Los metas del combo sí se copian.
+     *
+     * @param array<int, string> $exclude_meta
+     * @return array<int, string>
+     */
+    public static function exclude_duplicate_meta($exclude_meta): array {
+        $exclude_meta   = (array) $exclude_meta;
+        $exclude_meta[] = '_lms_course_id';
+        return $exclude_meta;
     }
 
     public static function add_box(): void {

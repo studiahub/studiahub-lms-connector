@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.26.2
+Stable tag: 0.27.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,10 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.27.0 =
+* Combos: el LMS puede consultar qué combos incluyen un curso, para asignar a cada uno su propio grupo.
+* Productos: al usar "Duplicar" en WooCommerce, la copia ya no queda vinculada como producto propio del curso. Los cursos del combo se siguen copiando.
 
 = 0.26.2 =
 * Landing: el trailer de DynTube arranca con un solo click. Antes, al apretar play en la portada aparecía el botón de play de DynTube y había que apretar de nuevo.
