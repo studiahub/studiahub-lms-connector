@@ -29,6 +29,7 @@ final class Plugin {
         require_once SLC_PLUGIN_DIR . 'includes/class-enroll.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-rest-categories.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-rest-products.php';
+        require_once SLC_PLUGIN_DIR . 'includes/class-rest-course-combos.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-rest-orders.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-rest-orders-recent.php';
         require_once SLC_PLUGIN_DIR . 'includes/class-rest-pair.php';
@@ -65,6 +66,7 @@ final class Plugin {
         Enroll::register_hooks();
         REST_Categories::register_hooks();
         REST_Products::register_hooks();
+        REST_Course_Combos::register_hooks();
         REST_Orders::register_hooks();
         REST_Orders_Recent::register_hooks();
         REST_Pair::register_hooks();

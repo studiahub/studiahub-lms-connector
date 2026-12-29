@@ -43,5 +43,7 @@ jobs:
         run: php tests/events-sync-gate.php
       - name: Test events cleanup and redirect
         run: php tests/events-cleanup.php
+      - name: Test course combos endpoint
+        run: php tests/course-combos.php
       - name: Lint plugin PHP
         run: git ls-files -z 'plugin/*.php' | xargs -0 -n 1 php -l
