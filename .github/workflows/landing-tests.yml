@@ -45,5 +45,7 @@ jobs:
         run: php tests/events-cleanup.php
       - name: Test course combos endpoint
         run: php tests/course-combos.php
+      - name: Test WooCommerce webhook topics
+        run: php tests/webhook-topics.php
       - name: Lint plugin PHP
         run: git ls-files -z 'plugin/*.php' | xargs -0 -n 1 php -l

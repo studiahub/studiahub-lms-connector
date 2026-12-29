@@ -9,13 +9,17 @@ if (!defined('ABSPATH')) {
  * Crea automáticamente los webhooks de WC que apuntan al LMS, así el admin no
  * tiene que ir manualmente a WC → Settings → Advanced → Webhooks.
  *
- * Registramos DOS topics al mismo delivery_url:
+ * Registramos estos topics al mismo delivery_url:
  *   - order.created: cubre gateways que crean la orden ya en estado completed
  *     (pagos instantáneos / productos virtuales con auto-complete) y que no
  *     disparan un order.updated posterior.
  *   - order.updated: cubre el flujo normal (pending → processing/completed).
- * El LMS procesa solo las órdenes con status=completed y es idempotente
- * (unique constraints), así que recibir ambos eventos no duplica enrollments.
+ *   - order.deleted: el pedido fue a la papelera. WooCommerce no manda
+ *     order.updated en ese caso, y sin este aviso el LMS lo sigue contando como
+ *     venta. El body es solo `{ id }`.
+ *   - order.restored: el pedido volvió de la papelera y vuelve a contar.
+ * El LMS decide por el status del pedido y es idempotente (unique constraints),
+ * así que recibir más de un evento del mismo pedido no duplica enrollments.
  *
  * Flujo:
  * - Verifica que exista un webhook por cada topic con
@@ -31,8 +35,8 @@ if (!defined('ABSPATH')) {
  * `admin_init` solo no alcanza — ver self_heal_on_order().
  */
 final class WebhookBootstrap {
-    /** Topics que registramos. Ambos apuntan al mismo delivery_url. */
-    private const WEBHOOK_TOPICS = ['order.created', 'order.updated'];
+    /** Topics que registramos. Todos apuntan al mismo delivery_url. */
+    private const WEBHOOK_TOPICS = ['order.created', 'order.updated', 'order.deleted', 'order.restored'];
     private const WEBHOOK_NAME  = 'StudiaHub LMS sync';
     private const LMS_WEBHOOK_PATH = '/api/webhooks/woocommerce';
 
@@ -129,8 +133,9 @@ final class WebhookBootstrap {
      * de wp-cron. Lo que sobra es el timeout de WC core, que arma la request con
      * 'timeout' => MINUTE_IN_SECONDS y 'blocking' => true (WC_Webhook::deliver).
      *
-     * Con dos topics registrados eso son hasta 120s de un worker de PHP-FPM
-     * clavado dentro del request del checkout o del IPN del gateway. El caso
+     * Una compra puede disparar dos topics (created y updated), y eso son hasta
+     * 120s de un worker de PHP-FPM clavado dentro del request del checkout o del
+     * IPN del gateway. El caso
      * malo no es el LMS caído (ahí falla rápido) sino el LMS lento: la DB
      * despertando del autosuspend, un redeploy en curso. Con unas pocas compras
      * concurrentes se acaban los workers y se cae el WP entero, landings de
@@ -398,8 +403,8 @@ final class WebhookBootstrap {
     /**
      * ¿El webhook apunta al endpoint del LMS? Matcheamos por path (igual que
      * delete_all_for_lms) para cubrir también los que quedaron con una LMS URL
-     * vieja. Cacheado en memoria: en un mismo request se pueden entregar los
-     * dos topics.
+     * vieja. Cacheado en memoria: en un mismo request se puede entregar
+     * más de un topic.
      *
      * Público porque Webhook_Payload necesita el mismo criterio para no tocar
      * los webhooks de otros plugins del cliente.

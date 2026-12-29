@@ -24,7 +24,7 @@ Para cualquier WordPress en producción (hosting compartido, VPS, etc.).
 5. **Conectar al LMS (automático, OAuth-style).** No hace falta generar API keys ni configurar webhooks a mano — lo resuelve el flujo de conexión:
    - En el admin del **LMS**, ir a **WooCommerce** (`/admin/woocommerce`), pegar la URL pública de este WordPress (ej: `https://tienda.cliente.com`) y clickear **Conectar WordPress**.
    - El LMS te redirige a una pantalla de autorización dentro del WP ("Conectar al LMS"). Necesitás estar logueado como admin del WP. Verificá que el LMS y la URL sean los correctos y clickeá **✓ Sí, conectar**.
-   - El WP genera las credenciales, se las pasa al LMS por un canal seguro (back-channel POST — nunca viajan por la URL del navegador) y **registra automáticamente el webhook de WooCommerce** (topics `order.created` y `order.updated`) apuntando a `<URL del LMS>/api/webhooks/woocommerce`.
+   - El WP genera las credenciales, se las pasa al LMS por un canal seguro (back-channel POST — nunca viajan por la URL del navegador) y **registra automáticamente el webhook de WooCommerce** (topics `order.created`, `order.updated`, `order.deleted` y `order.restored`) apuntando a `<URL del LMS>/api/webhooks/woocommerce`.
    - Volvés al LMS ya conectado. En **WP Admin → Settings → StudiaHub LMS** vas a ver "● Conectado" y el estado del webhook.
 
 Para **desconectar**: hacelo desde el admin del LMS (le avisa al WP y borra el webhook) o desde **WP Admin → Settings → StudiaHub LMS → Desconectar** (limpia el lado WP y desactiva el webhook). Para **reconectar**, repetí el paso 5.
