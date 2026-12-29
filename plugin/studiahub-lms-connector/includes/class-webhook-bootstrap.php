@@ -37,6 +37,13 @@ if (!defined('ABSPATH')) {
 final class WebhookBootstrap {
     /** Topics que registramos. Todos apuntan al mismo delivery_url. */
     private const WEBHOOK_TOPICS = ['order.created', 'order.updated', 'order.deleted', 'order.restored'];
+
+    /**
+     * Topics que se entregan en segundo plano. Nadie espera su resultado, y en
+     * wp-admin se pueden mandar decenas de pedidos juntos a la papelera.
+     */
+    private const BACKGROUND_TOPICS = ['order.deleted', 'order.restored'];
+
     private const WEBHOOK_NAME  = 'StudiaHub LMS sync';
     private const LMS_WEBHOOK_PATH = '/api/webhooks/woocommerce';
 
@@ -64,6 +71,7 @@ final class WebhookBootstrap {
         add_action('add_option_' . Settings::OPT_LMS_URL, [self::class, 'ensure_webhook']);
         add_action('admin_post_slc_recreate_webhook', [self::class, 'handle_recreate']);
         add_filter('woocommerce_webhook_http_args', [self::class, 'filter_http_args'], 10, 3);
+
 
         // Auto-sanación sin humanos: cron horario + red de contención en cada
         // compra. Ver self_heal_on_order() para por qué van los dos.
@@ -125,10 +133,23 @@ final class WebhookBootstrap {
     }
 
     /**
+     * Entrega síncrona para todo salvo nuestros avisos de papelera. El porqué de
+     * la síncrona está en Plugin::register_hooks().
+     *
+     * @param bool        $async   Default de WooCommerce (segundo plano).
+     * @param \WC_Webhook $webhook Webhook que se está por entregar.
+     */
+    public static function deliver_async($async, $webhook = null): bool {
+        return $webhook instanceof \WC_Webhook
+            && in_array($webhook->get_topic(), self::BACKGROUND_TOPICS, true)
+            && self::is_lms_webhook((int) $webhook->get_id());
+    }
+
+    /**
      * Baja el timeout de entrega de NUESTROS webhooks (los que apuntan al LMS).
      *
      * La entrega síncrona es deliberada: el plugin fuerza
-     * woocommerce_webhook_deliver_async => false (ver Plugin::register_hooks)
+     * woocommerce_webhook_deliver_async => false (ver deliver_async)
      * para que el enrollment se cree ni bien se completa el pago, sin depender
      * de wp-cron. Lo que sobra es el timeout de WC core, que arma la request con
      * 'timeout' => MINUTE_IN_SECONDS y 'blocking' => true (WC_Webhook::deliver).

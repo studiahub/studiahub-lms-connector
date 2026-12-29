@@ -109,6 +109,8 @@ final class Plugin {
         // payload se arma ahí adentro, y WC no puede armarlo bien si ese request
         // es de otro namespace de su REST API (el checkout de bloques, sin ir más
         // lejos). Eso lo repara Webhook_Payload.
-        add_filter('woocommerce_webhook_deliver_async', '__return_false');
+        //
+        // La única excepción son los avisos de papelera, que van en segundo plano.
+        add_filter('woocommerce_webhook_deliver_async', [WebhookBootstrap::class, 'deliver_async'], 10, 2);
     }
 }

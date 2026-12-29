@@ -11,6 +11,7 @@ namespace {
     function get_option($k, $d = false) { return $GLOBALS['options'][$k] ?? $d; }
     function update_option($k, $v, $a = null) { $GLOBALS['options'][$k] = $v; return true; }
     function apply_filters($hook, $value) { return $value; }
+    function absint($n) { return abs((int) $n); }
     function get_current_user_id() { return 1; }
     function user_can($id, $cap) { return true; }
 
@@ -27,6 +28,7 @@ namespace {
             if ($verb === 'get') return $this->d[$prop] ?? null;
             $this->d[$prop] = $args[0];
         }
+        public function get_id() { return $this->id; }
         public function save() {
             if (!$this->id) $this->id = count($GLOBALS['webhooks']) + 1;
             $GLOBALS['webhooks'][$this->id] = $this->d;
@@ -48,6 +50,8 @@ namespace SLC {
 
 namespace {
     $includes = __DIR__ . '/../plugin/studiahub-lms-connector/includes';
+    require $includes . '/class-order-combo-meta.php';
+    require $includes . '/class-webhook-payload.php';
     require $includes . '/class-webhook-bootstrap.php';
 
     $failures = [];
@@ -90,6 +94,29 @@ namespace {
     \SLC\WebhookBootstrap::ensure_webhook();
     check(count($GLOBALS['webhooks']) === 4, 'la segunda verificación duplicó webhooks');
     check(\SLC\WebhookBootstrap::get_status_summary()['state'] === 'active', 'el estado no es active');
+
+    // Una compra se entrega en el acto; la papelera va en segundo plano, para que
+    // vaciar 50 pedidos juntos no sean 50 llamadas dentro de wp-admin.
+    $async = [];
+    foreach ($GLOBALS['webhooks'] as $id => $webhook) {
+        $async[$webhook['topic']] = \SLC\WebhookBootstrap::deliver_async(true, new WC_Webhook($id));
+    }
+    check($async === [
+        'order.created' => false, 'order.updated' => false,
+        'order.deleted' => true, 'order.restored' => true,
+    ], 'entrega: ' . json_encode($async));
+
+    // Los webhooks de otros plugins siguen como estaban: en el acto.
+    $other = new WC_Webhook();
+    $other->set_topic('order.deleted');
+    $other->set_delivery_url('https://otro.test/hook');
+    $other->save();
+    check(\SLC\WebhookBootstrap::deliver_async(true, $other) === false, 'cambió la entrega de un webhook ajeno');
+
+    // El aviso de papelera es solo `{ id }` y tiene que salir intacto.
+    $deleted = array_search('order.deleted', array_column($GLOBALS['webhooks'], 'topic', null), true) + 1;
+    check(\SLC\Webhook_Payload::repair(['id' => 700], 'order', 700, $deleted) === ['id' => 700],
+        'el body de la papelera no salió intacto');
 
     if ($failures) {
         fwrite(STDERR, "FALLÓ:\n- " . implode("\n- ", $failures) . "\n");

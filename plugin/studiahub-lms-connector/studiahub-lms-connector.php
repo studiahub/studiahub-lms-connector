@@ -46,8 +46,8 @@ register_activation_hook(__FILE__, function () {
  * Plugin::register_hooks().
  */
 register_deactivation_hook(__FILE__, function () {
-    remove_filter('woocommerce_webhook_deliver_async', '__return_false');
     if (class_exists('\SLC\WebhookBootstrap')) {
+        remove_filter('woocommerce_webhook_deliver_async', ['SLC\WebhookBootstrap', 'deliver_async']);
         \SLC\WebhookBootstrap::unschedule_self_heal();
     }
     if (class_exists('\SLC\Landing_Health')) {
