@@ -72,7 +72,6 @@ final class WebhookBootstrap {
         add_action('admin_post_slc_recreate_webhook', [self::class, 'handle_recreate']);
         add_filter('woocommerce_webhook_http_args', [self::class, 'filter_http_args'], 10, 3);
 
-
         // Auto-sanación sin humanos: cron horario + red de contención en cada
         // compra. Ver self_heal_on_order() para por qué van los dos.
         add_action('init', [self::class, 'schedule_self_heal']);
