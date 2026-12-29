@@ -36,6 +36,7 @@ Ver docs/INSTALL.md para el detalle del flujo de conexión.
 = 0.27.0 =
 * Combos: el LMS puede consultar qué combos incluyen un curso, para asignar a cada uno su propio grupo.
 * Productos: al usar "Duplicar" en WooCommerce, la copia ya no queda vinculada como producto propio del curso. Los cursos del combo se siguen copiando.
+* Landing en celular: la tarjeta de los bonos usa todo el ancho para el texto y muestra el valor abajo. La página ya no queda más ancha que la pantalla cuando el curso tiene trailer en "La propuesta".
 
 = 0.26.2 =
 * Landing: el trailer de DynTube arranca con un solo click. Antes, al apretar play en la portada aparecía el botón de play de DynTube y había que apretar de nuevo.
