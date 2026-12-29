@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.27.0
+Stable tag: 0.27.1
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -15,7 +15,7 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 
 * Renderiza la landing del curso en vivo desde el LMS con los shortcodes `[studiahub_course_page]` y `[studiahub_course_pitch]` (estilo DTC), o el CTA autónomo `[studiahub_course_cta]` dentro de una landing a medida, sin ACFs. El branding del tenant se inyecta dinámicamente.
 * Sincroniza cursos del LMS como productos WC via `POST /wp-json/studiahub/v1/course-sync` (incluye pricing multi-moneda).
-* Conexión automática (OAuth-style) con el LMS: registra el webhook de compras (`order.created` + `order.updated`) sin configuración manual.
+* Conexión automática (OAuth-style) con el LMS: registra el webhook de compras (`order.created`, `order.updated`, `order.deleted` y `order.restored`) sin configuración manual.
 * Expone `GET /wp-json/studiahub/v1/health` para test de conexión (con `?check_lms=1` también verifica la vuelta: que este WP alcance al LMS).
 * Expone `GET /wp-json/studiahub/v1/landing-status` con la radiografía de la caché de la landing (qué copia se sirve y hace cuánto), para que el LMS detecte contenido desactualizado sin depender de que alguien mire la página.
 * Expone `GET /wp-json/studiahub/v1/orders/recent` para que el LMS reconcilie las compras cuyo webhook nunca llegó.
@@ -32,6 +32,9 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.27.1 =
+* Ventas: al mandar un pedido a la papelera de WooCommerce, deja de contar como venta en el LMS. Si se restaura, vuelve a contar. El acceso del alumno no cambia. Los sitios ya conectados se actualizan solos.
 
 = 0.27.0 =
 * Combos: el LMS puede consultar qué combos incluyen un curso, para asignar a cada uno su propio grupo.

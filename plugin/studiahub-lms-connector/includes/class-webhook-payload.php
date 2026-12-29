@@ -139,8 +139,8 @@ final class Webhook_Payload {
      * Un payload de pedido sano siempre trae un `id` numérico — es lo mismo que
      * mira el LMS antes de descartar el evento. Los errores REST
      * (`rest_no_route`, `rest_forbidden`, …) no lo tienen. Las bajas
-     * (`event === 'deleted'`) traen `['id' => N]` y quedan afuera: el pedido ya
-     * no existe, no hay nada que reconstruir.
+     * (`event === 'deleted'`) traen solo `['id' => N]`: cuentan como sanas y
+     * salen intactas, porque no hay nada que reconstruir.
      *
      * @param mixed $payload
      */
