@@ -949,6 +949,18 @@ final class Shortcode_CoursePage {
                 'provider' => 'vimeo',
             ];
         }
+        // DynTube solo arranca solo con `autoplay=true` (no `=1`). Sin eso, el click
+        // en la portada carga el player con su propio botón de play y hay que
+        // apretar dos veces. Se respetan los parámetros que ya traiga el link.
+        if (preg_match('~^https://videos\.dyntube\.com/iframes/([A-Za-z0-9_-]+)/?(?:\?([^#]*))?~', $url, $m)) {
+            parse_str($m[2] ?? '', $query);
+            $query['autoplay'] = 'true';
+            return [
+                'embed'    => 'https://videos.dyntube.com/iframes/' . $m[1] . '?' . http_build_query($query),
+                'thumb'    => '',
+                'provider' => 'dyntube',
+            ];
+        }
         // Self-hosted / otro player: solo http(s). Las ramas de arriba no
         // necesitan el chequeo porque construyen la URL del player ellas mismas.
         $scheme = strtolower((string) wp_parse_url($url, PHP_URL_SCHEME));
