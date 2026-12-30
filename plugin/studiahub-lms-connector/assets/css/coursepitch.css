@@ -870,7 +870,7 @@
 .slc-cpitch__personas { max-width: var(--shub-wrap-narrow); margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .slc-cpitch__persona {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 18px;
     background: #fff;
     border: 1px solid var(--shub-border);
