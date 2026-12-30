@@ -405,7 +405,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── POR QUÉ + OUTCOMES — sección unificada ───────────── */ ?>
             <?php if ($long_desc !== '' || !empty($outcomes)): ?>
-            <section id="slc-content-start" class="slc-cpitch__section slc-cpitch__section--soft slc-cpitch__whyoutcomes">
+            <section id="slc-content-start" class="slc-cpitch__section slc-cpitch__whyoutcomes">
                 <div class="slc-cpitch__wrap">
 
                     <?php if ($long_desc !== ''): ?>
@@ -451,14 +451,16 @@ final class Shortcode_CoursePitch {
                             ?>
                                 <div class="slc-cpitch__outcome-card">
                                     <div class="slc-cpitch__outcome-icon">
-                                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.319,4.431,8.5,18.249a1,1,0,0,1-1.417,0L1.739,12.9a1,1,0,0,0-1.417,0h0a1,1,0,0,0,0,1.417l5.346,5.345a3.008,3.008,0,0,0,4.25,0L23.736,5.847a1,1,0,0,0,0-1.416h0A1,1,0,0,0,22.319,4.431Z"/></svg>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
                                     </div>
-                                    <?php if ($o_title !== ''): ?>
-                                        <h4 class="slc-cpitch__outcome-title"><?php echo esc_html($o_title); ?></h4>
-                                    <?php endif; ?>
-                                    <?php if ($o_desc !== ''): ?>
-                                        <p class="slc-cpitch__outcome-desc"><?php echo esc_html($o_desc); ?></p>
-                                    <?php endif; ?>
+                                    <div class="slc-cpitch__outcome-text">
+                                        <?php if ($o_title !== ''): ?>
+                                            <h4 class="slc-cpitch__outcome-title"><?php echo esc_html($o_title); ?></h4>
+                                        <?php endif; ?>
+                                        <?php if ($o_desc !== ''): ?>
+                                            <p class="slc-cpitch__outcome-desc"><?php echo esc_html($o_desc); ?></p>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -489,7 +491,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── PARA QUIÉN ES ───────────────────────────────────── */ ?>
             <?php if (!empty($audience)): ?>
-            <section class="slc-cpitch__section slc-cpitch__section--audience">
+            <section class="slc-cpitch__section slc-cpitch__section--soft slc-cpitch__section--audience">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
                     <div class="slc-cpitch__section-head">
                         <span class="slc-cpitch__eyebrow"><?php esc_html_e('¿Es para vos?', 'studiahub-lms-connector'); ?></span>
@@ -523,7 +525,7 @@ final class Shortcode_CoursePitch {
                         </div>
                         <ul class="slc-cpitch__reqs">
                             <?php foreach ($reqs as $item): ?>
-                                <li><span class="slc-cpitch__req-dot" aria-hidden="true"></span><?php echo esc_html(is_array($item) ? ($item['text'] ?? '') : (string) $item); ?></li>
+                                <li><span class="slc-cpitch__req-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><?php echo esc_html(is_array($item) ? ($item['text'] ?? '') : (string) $item); ?></li>
                             <?php endforeach; ?>
                         </ul>
                     </div>

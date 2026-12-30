@@ -34,11 +34,13 @@
     --shub-text-body: #475569;
     --shub-text-muted: #64748B;
     --shub-bg-app: #FFFFFF;
-    /* Fondo de las secciones "soft": antes un gris azulado fijo (#EEF2F7) que
-     * chocaba con marcas cálidas y dejaba secciones pegadas en tono. Ahora es un
-     * tinte MUY bajo del color de marca (el mismo "pop"/tint del glow), para que
-     * cada marca separe sus secciones en su propio tono. Alpha bajo pero visible. */
-    --shub-bg-soft: rgba(var(--shub-tint-rgb), 0.06);
+    /* Fondo de las secciones "soft": un GRIS claro con un toque del color de
+     * marca. El tinte puro (rgba de marca sobre blanco) lavaba el contraste y
+     * dejaba las secciones pegadas, sobre todo en marcas cálidas. Así el gris da
+     * la separación y el color de marca le saca lo frío y lo pone en tono.
+     * Primera línea = fallback neutro para navegadores sin color-mix. */
+    --shub-bg-soft: #F1F3F7;
+    --shub-bg-soft: color-mix(in srgb, #F4F6FA 88%, rgb(var(--shub-tint-rgb)) 12%);
     --shub-border: #E2E8F0;
 
     --shub-radius: 16px;
@@ -604,25 +606,27 @@
     gap: 14px;
     margin-top: var(--shub-title-gap);
 }
-/* Cada outcome es una fila a lo ancho: ícono a la izquierda, texto a la
- * derecha. Aprovecha el ancho (antes el texto quedaba en una columna angosta de
- * ~200px, muy chico) y deja subir la tipografía. Grid de 2 columnas: el ícono
- * ocupa ambas filas; título y descripción se apilan a la derecha. Funciona con
- * o sin título (si no hay título, la descripción queda en la fila única). */
+/* Cada outcome es una fila a lo ancho: ícono a la izquierda, bloque de texto a
+ * la derecha. Aprovecha el ancho (antes el texto quedaba en una columna angosta
+ * de ~200px, muy chico) y deja subir la tipografía. Flex: ícono centrado + un
+ * contenedor de texto que apila título y descripción con un gap chico y fijo
+ * (antes el ícono abarcaba las dos filas del grid y empujaba título y párrafo
+ * separados). Sombra sutil en reposo para que la tarjeta blanca se despegue
+ * aunque la sección sea blanca, y sombra fuerte + borde de marca en hover. */
 .slc-cpitch__outcome-card {
     background: #fff;
     border: 1px solid var(--shub-border);
     border-radius: var(--shub-radius-lg);
     padding: 22px 28px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 22px;
-    row-gap: 2px;
+    display: flex;
     align-items: center;
-    transition: border-color 150ms ease, transform 150ms ease;
+    gap: 22px;
+    box-shadow: 0 1px 2px rgba(2, 6, 23, 0.04);
+    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 .slc-cpitch__outcome-card:hover {
-    border-color: rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.3);
+    border-color: rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.35);
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.10);
     transform: translateY(-2px);
 }
 .slc-cpitch__outcome-icon {
@@ -636,12 +640,16 @@
     color: #fff;
     flex-shrink: 0;
     box-shadow: 0 8px 20px -8px rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.55);
-    grid-row: 1 / -1;
-    align-self: center;
 }
 .slc-cpitch__outcome-icon svg {
     width: 22px;
     height: 22px;
+}
+.slc-cpitch__outcome-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
 }
 .slc-cpitch__outcome-title {
     font-size: 21px;
@@ -649,17 +657,15 @@
     color: var(--shub-text-title);
     line-height: 1.25;
     margin: 0;
-    grid-column: 2;
 }
 .slc-cpitch__outcome-desc {
     font-size: 16px;
     color: var(--shub-text-body);
     line-height: 1.6;
     margin: 0;
-    grid-column: 2;
 }
 @media (max-width: 640px) {
-    .slc-cpitch__outcome-card { padding: 18px 20px; column-gap: 16px; }
+    .slc-cpitch__outcome-card { padding: 18px 20px; gap: 16px; }
 }
 
 /* ── MATERIALES con ícono Flaticon uicons ────────────────────────────── */
@@ -875,7 +881,9 @@
 }
 .slc-cpitch__persona > span:not(.slc-cpitch__persona-mark) { flex: 1; }
 .slc-cpitch__persona:hover { border-color: var(--shub-accent); transform: translateX(4px); }
-/* Check verde al inicio — mismo estilo que .slc-cpitch__check-icon pero verde */
+/* Check en círculo tono marca al inicio de cada persona. Los logros usan el
+ * libro en badge cuadrado; acá va el check en círculo → mismo lenguaje, formas
+ * distintas. (Antes era verde; se pasó a marca.) */
 .slc-cpitch__persona-mark {
     flex-shrink: 0;
     order: -1;
@@ -885,12 +893,12 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    background: var(--shub-pop-grad, var(--shub-cta-grad));
     color: #fff;
     font-weight: 700;
     font-size: 16px;
     margin-top: 1px;
-    box-shadow: 0 6px 16px -6px rgba(34, 197, 94, 0.5);
+    box-shadow: 0 6px 16px -6px rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.5);
 }
 .slc-cpitch__persona-mark svg { width: 15px; height: 15px; }
 
@@ -1330,10 +1338,13 @@
 /* ── PRICING BLOCK ───────────────────────────────────────────────────── */
 .slc-cpitch__pricing-section {
     position: relative;
+    /* Base gris (como el resto de las secciones soft) en vez de blanco: así el
+     * pricing separa de la bio/reseñas (blancas) y la tarjeta blanca de precio
+     * resalta sobre el gris. Los glows de marca quedan por encima. */
     background:
         radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
         radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint-rgb), 0.11), transparent 60%),
-        #fff;
+        var(--shub-bg-soft);
     background-attachment: fixed;
 }
 .slc-cpitch__pricing-section > * { position: relative; z-index: 1; }
@@ -1821,7 +1832,19 @@ body.slc-waitlist-open { overflow: hidden; }
 .slc-cpitch__reqs-body { display: flex; flex-direction: column; }
 .slc-cpitch__reqs { display: flex; flex-direction: column; gap: 14px; margin: 0; }
 .slc-cpitch__reqs li { display: flex; align-items: flex-start; gap: 14px; font-size: 16px; color: var(--shub-text-body); }
-.slc-cpitch__req-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--shub-accent); flex-shrink: 0; margin-top: 10px; }
+/* Flecha de marca al inicio de cada requisito (antes era un puntito). No usa
+ * check para no repetir el ícono de logros / audiencia. */
+.slc-cpitch__req-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: var(--shub-pop, var(--shub-accent));
+    margin-top: 3px;
+}
+.slc-cpitch__req-icon svg { width: 18px; height: 18px; }
 
 /* ── PAGO SEGURO (estilos compartidos logos) ─────────────────────────── */
 .slc-cpitch__payment-inner {
@@ -2173,8 +2196,8 @@ body.slc-waitlist-open { overflow: hidden; }
     letter-spacing: -0.02em !important;
 }
 .slc-coursepitch .slc-cpitch__outcome-title {
-    font-size: 19px !important;
-    line-height: 1.3 !important;
+    font-size: 21px !important;
+    line-height: 1.25 !important;
 }
 .slc-coursepitch .slc-cpitch__bonus-title {
     font-size: 17px !important;

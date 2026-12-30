@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.29.0
+Stable tag: 0.30.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,13 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.30.0 =
+* Landing: el gris de los fondos de sección es más claro y lleva un toque del color de marca (antes quedaba muy oscuro y pegaba las secciones entre sí).
+* Landing: el bloque que sigue al hero va en blanco y la sección "A quién está dirigido" en gris, para que la unión con el hero sea limpia; alternan blanco/gris.
+* Landing: la sección de precios va sobre el gris de marca, así se separa de la bio del instructor y la tarjeta de precio resalta.
+* Landing: en "Al terminar este curso vas a poder…" el título queda pegado al párrafo, un toque más grande, y el hover de cada tarjeta se nota también sobre fondo blanco.
+* Landing: íconos variados por sección — "Al terminar…" usa un libro, "A quién está dirigido" usa checks y Requisitos una flecha (todos en tono de marca).
 
 = 0.29.0 =
 * Landing: el color de acento (íconos, tildes, glow) ahora usa el color más vívido de la marca — si el secundario es el vivo, entra en la landing; si el vivo es el primario, no cambia nada.
