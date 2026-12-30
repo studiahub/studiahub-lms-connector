@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.31.0
+Stable tag: 0.32.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,12 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.32.0 =
+* Landing: las tarjetas de reseñas pasan a fondo blanco con borde y sombra suave (como el resto de las cards), así se ven definidas y consistentes caiga la sección en blanco o gris (antes usaban el gris de sección y se veían flojas o se fundían).
+* Landing: el gris de los fondos de sección es aún más claro (menos tinte de marca), para que no lea oscuro ni saturado en marcas vívidas.
+* Landing: los títulos chicos (h3–h6, incluidos los de bonos y módulos) pasan de peso 700 a 600, más livianos.
+* Landing: en la sección de docente, el rótulo queda más pegado a la tarjeta (antes dejaba un hueco grande).
 
 = 0.31.0 =
 * Landing: la alternancia de fondos (blanco/gris) de las secciones se calcula sola según las que realmente aparecen, así nunca quedan dos bloques del mismo tono pegados cuando falta una sección (p.ej. sin testimonios).

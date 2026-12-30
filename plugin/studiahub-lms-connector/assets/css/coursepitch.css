@@ -39,8 +39,8 @@
      * dejaba las secciones pegadas, sobre todo en marcas cálidas. Así el gris da
      * la separación y el color de marca le saca lo frío y lo pone en tono.
      * Primera línea = fallback neutro para navegadores sin color-mix. */
-    --shub-bg-soft: #F1F3F7;
-    --shub-bg-soft: color-mix(in srgb, #F4F6FA 88%, rgb(var(--shub-tint-rgb)) 12%);
+    --shub-bg-soft: #F6F8FA;
+    --shub-bg-soft: color-mix(in srgb, #F7F9FC 94%, rgb(var(--shub-tint-rgb)) 6%);
     --shub-border: #E2E8F0;
 
     --shub-radius: 16px;
@@ -138,7 +138,7 @@
 .slc-coursepitch h3, .slc-coursepitch h4,
 .slc-coursepitch h5, .slc-coursepitch h6 {
     font-family: var(--shub-font-body, var(--e-global-typography-text-font-family, var(--shub-font, inherit))) !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
 }
 
 .slc-cpitch__wrap { max-width: var(--shub-wrap); margin: 0 auto; padding: 0 32px; width: 100%; }
@@ -269,6 +269,10 @@
  * (hero, CTA final, banner sobre fondo oscuro) usamos el modifier --center. */
 .slc-cpitch__section-head { margin-bottom: var(--shub-title-gap); text-align: left; }
 .slc-cpitch__section-head--center { text-align: center; }
+/* Head con solo eyebrow (sin h2), p.ej. "Docente": el title-gap grande deja
+ * el eyebrow muy despegado de la cajita, así que lo achicamos. */
+.slc-cpitch__section-head--eyebrow-only { margin-bottom: 22px; }
+.slc-cpitch__section-head--eyebrow-only .slc-cpitch__eyebrow { margin-bottom: 0; }
 .slc-cpitch__eyebrow {
     display: inline-block;
     font-size: 12px;
@@ -1204,8 +1208,12 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    background: var(--shub-bg-soft);
-    border: none;
+    /* Tarjeta blanca con borde + sombrita, igual que el resto de las cards de la
+     * landing. Antes usaba --shub-bg-soft (el mismo gris de las secciones), así
+     * que se veía floja sobre blanco y se fundía cuando la sección era gris. */
+    background: #fff;
+    border: 1px solid var(--shub-border);
+    box-shadow: 0 1px 2px rgba(2, 6, 23, 0.04);
     border-radius: var(--shub-radius-lg);
     padding: 28px 28px 24px;
     overflow: hidden;

@@ -891,7 +891,7 @@ final class Shortcode_CoursePitch {
             <?php if (!empty($instructors)): ?>
             <section class="slc-cpitch__section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
-                    <div class="slc-cpitch__section-head">
+                    <div class="slc-cpitch__section-head slc-cpitch__section-head--eyebrow-only">
                         <span class="slc-cpitch__eyebrow"><?php echo esc_html(count($instructors) === 1 ? __('Docente', 'studiahub-lms-connector') : __('Docentes', 'studiahub-lms-connector')); ?></span>
                     </div>
                     <div class="slc-cpitch__instructors">
