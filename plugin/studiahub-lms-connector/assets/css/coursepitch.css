@@ -276,7 +276,7 @@
 .slc-cpitch__eyebrow {
     display: inline-block;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.6px;
     color: var(--shub-accent);
@@ -1150,7 +1150,7 @@
 .slc-cpitch__instructor-initial { font-size: 38px; font-weight: 700; color: #fff; }
 .slc-cpitch__instructor-body { padding-top: 0; }
 .slc-cpitch__instructor-name { font-size: 19px; font-weight: 700; color: var(--shub-text-title); margin: 0; }
-.slc-cpitch__instructor-role { font-size: 12.5px; color: var(--shub-accent); font-weight: 700; margin: 4px 0 8px; text-transform: uppercase; letter-spacing: 0.8px; }
+.slc-cpitch__instructor-role { font-size: 12.5px; color: var(--shub-accent); font-weight: 600; margin: 4px 0 8px; text-transform: uppercase; letter-spacing: 0.8px; }
 .slc-cpitch__instructor-bio { font-size: 14.5px; color: var(--shub-text-body); line-height: 1.6; margin: 0; }
 
 /* ── RESEÑAS ─────────────────────────────────────────────────────────── */

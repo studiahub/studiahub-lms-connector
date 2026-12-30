@@ -459,22 +459,23 @@ final class Shortcode_CoursePitch {
                         <h3 class="slc-cpitch__outcomes-h3"><?php esc_html_e('Al terminar este curso vas a poder…', 'studiahub-lms-connector'); ?></h3>
                         <div class="slc-cpitch__outcomes-grid">
                             <?php foreach ($outcomes as $item):
-                                $o_title = is_array($item) ? trim((string)($item['title'] ?? '')) : '';
-                                $o_desc  = is_array($item) ? trim((string)($item['desc']  ?? '')) : '';
-                                $o_text  = is_array($item) ? trim((string)($item['text']  ?? '')) : (string)$item;
-                                if ($o_title === '' && $o_text !== '') { $o_desc = $o_text; }
+                                // Cada outcome se renderiza SOLO como título (sin bajada).
+                                // El LMS carga un único campo por ítem; lo tomamos como título
+                                // sea cual sea su forma (title, desc/text legacy o string suelto).
+                                if (is_array($item)) {
+                                    $o_title = trim((string)($item['title'] ?? ''));
+                                    if ($o_title === '') { $o_title = trim((string)($item['desc'] ?? $item['text'] ?? '')); }
+                                } else {
+                                    $o_title = trim((string)$item);
+                                }
+                                if ($o_title === '') { continue; }
                             ?>
                                 <div class="slc-cpitch__outcome-card">
                                     <div class="slc-cpitch__outcome-icon">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
                                     </div>
                                     <div class="slc-cpitch__outcome-text">
-                                        <?php if ($o_title !== ''): ?>
-                                            <h4 class="slc-cpitch__outcome-title"><?php echo esc_html($o_title); ?></h4>
-                                        <?php endif; ?>
-                                        <?php if ($o_desc !== ''): ?>
-                                            <p class="slc-cpitch__outcome-desc"><?php echo esc_html($o_desc); ?></p>
-                                        <?php endif; ?>
+                                        <h4 class="slc-cpitch__outcome-title"><?php echo esc_html($o_title); ?></h4>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
