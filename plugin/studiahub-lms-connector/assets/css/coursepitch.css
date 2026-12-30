@@ -2219,12 +2219,13 @@ body.slc-waitlist-open { overflow: hidden; }
  * tarjeta de pricing son una jerarquía menor: van en la fuente de párrafo (no
  * en la display/serif de títulos) para que la jerarquía respire y lo serif
  * quede reservado a los títulos grandes. Pisan la familia y el peso que el
- * bloque h1–h6 (!important, specificity 0,1,1) les fuerza, ganando con 0,2,0. */
+ * bloque h1–h6 (!important, specificity 0,1,1) les fuerza, ganando con 0,2,0.
+ * El peso va en 600, igual que el resto de los títulos chicos (h3–h6). */
 .slc-coursepitch .slc-cpitch__module-title,
 .slc-coursepitch .slc-cpitch__instructor-name,
 .slc-coursepitch .slc-cpitch__pricing-course-title {
     font-family: var(--shub-font-body, var(--e-global-typography-text-font-family, var(--shub-font, inherit))) !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
 }
 .slc-coursepitch .slc-cpitch__module-title {
     font-size: 17px !important;

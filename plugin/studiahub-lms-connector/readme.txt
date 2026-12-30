@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.33.0
+Stable tag: 0.34.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,9 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.34.0 =
+* Landing: el peso de los títulos chicos en 600 ahora es parejo. El nombre del módulo, el nombre del docente y el título del curso en la tarjeta de pricing seguían en 700 porque un bloque con más especificidad se los forzaba; ahora también van en 600, igual que el resto de los títulos (h3–h6).
 
 = 0.33.0 =
 * Landing: los testimonios usan SIEMPRE el carrusel de 2 filas, sin importar cuántas reseñas haya (antes 3-5 reseñas caían en una grilla estática y 6+ en carrusel, por eso se veían distintos entre cursos). Con pocas reseñas se duplican para llenar las filas y que el scroll sea continuo.
