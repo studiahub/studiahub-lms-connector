@@ -403,9 +403,24 @@ final class Shortcode_CoursePitch {
                 </div>
             </section>
 
+            <?php
+            /* Alternancia de fondos robusta: cada sección de contenido que SE
+             * RENDERIZA toma el tono opuesto a la anterior (blanco, gris, blanco…),
+             * sin importar cuáles secciones condicionales estén presentes. Así, si
+             * falta una (p.ej. reseñas con <3), no quedan dos bloques del mismo
+             * tono pegados. La banda de stats (oscura) va aparte y no cuenta.
+             * Índice 0 = blanco, para que el bloque post-hero fluya del hero. */
+            $slc_sec_i = 0;
+            $slc_sec_bg = function () use (&$slc_sec_i) {
+                $soft = ($slc_sec_i % 2 === 1);
+                $slc_sec_i++;
+                return $soft ? ' slc-cpitch__section--soft' : '';
+            };
+            ?>
+
             <?php /* ── POR QUÉ + OUTCOMES — sección unificada ───────────── */ ?>
             <?php if ($long_desc !== '' || !empty($outcomes)): ?>
-            <section id="slc-content-start" class="slc-cpitch__section slc-cpitch__whyoutcomes">
+            <section id="slc-content-start" class="slc-cpitch__section slc-cpitch__whyoutcomes<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap">
 
                     <?php if ($long_desc !== ''): ?>
@@ -491,7 +506,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── PARA QUIÉN ES ───────────────────────────────────── */ ?>
             <?php if (!empty($audience)): ?>
-            <section class="slc-cpitch__section slc-cpitch__section--soft slc-cpitch__section--audience">
+            <section class="slc-cpitch__section slc-cpitch__section--audience<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
                     <div class="slc-cpitch__section-head">
                         <span class="slc-cpitch__eyebrow"><?php esc_html_e('¿Es para vos?', 'studiahub-lms-connector'); ?></span>
@@ -511,7 +526,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── REQUISITOS ──────────────────────────────────────── */ ?>
             <?php if (!empty($reqs)): ?>
-            <section class="slc-cpitch__section">
+            <section class="slc-cpitch__section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__reqs-grid">
                     <?php if ($reqs_img !== ''): ?>
                     <div class="slc-cpitch__reqs-img-wrap">
@@ -535,7 +550,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── TEMARIO ─────────────────────────────────────────── */ ?>
             <?php if (!empty($outline)): ?>
-            <section class="slc-cpitch__section slc-cpitch__section--soft">
+            <section class="slc-cpitch__section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
                     <div class="slc-cpitch__section-head">
                         <span class="slc-cpitch__eyebrow"><?php esc_html_e('Plan de estudio', 'studiahub-lms-connector'); ?></span>
@@ -642,7 +657,7 @@ final class Shortcode_CoursePitch {
                 $stats_count = (int) ($review_stats['count'] ?? count($valid_reviews));
                 $stats_avg   = (float) ($review_stats['average'] ?? 0);
             ?>
-            <section class="slc-cpitch__section slc-cpitch__reviews-section">
+            <section class="slc-cpitch__section slc-cpitch__reviews-section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
                     <div class="slc-cpitch__section-head">
                         <?php if ($stats_count > 0 && $stats_avg > 0):
@@ -740,7 +755,7 @@ final class Shortcode_CoursePitch {
             <?php endif; ?>
 
             <?php /* ── PRICING BLOCK ───────────────────────────────────── */ ?>
-            <section id="slc-pricing" class="slc-cpitch__section slc-cpitch__pricing-section">
+            <section id="slc-pricing" class="slc-cpitch__section slc-cpitch__pricing-section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap">
 
                     <!-- Card de precio centrada -->
@@ -874,7 +889,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── INSTRUCTORES ────────────────────────────────────── */ ?>
             <?php if (!empty($instructors)): ?>
-            <section class="slc-cpitch__section">
+            <section class="slc-cpitch__section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
                     <div class="slc-cpitch__section-head">
                         <span class="slc-cpitch__eyebrow"><?php echo esc_html(count($instructors) === 1 ? __('Docente', 'studiahub-lms-connector') : __('Docentes', 'studiahub-lms-connector')); ?></span>
@@ -914,7 +929,7 @@ final class Shortcode_CoursePitch {
 
             <?php /* ── FAQ ─────────────────────────────────────────────── */ ?>
             <?php if (!empty($faq)): ?>
-            <section class="slc-cpitch__section slc-cpitch__section--soft slc-cpitch__faq-section">
+            <section class="slc-cpitch__section slc-cpitch__faq-section<?php echo $slc_sec_bg(); ?>">
                 <div class="slc-cpitch__wrap slc-cpitch__wrap--narrow">
                     <div class="slc-cpitch__section-head">
                         <span class="slc-cpitch__eyebrow"><?php esc_html_e('Dudas', 'studiahub-lms-connector'); ?></span>

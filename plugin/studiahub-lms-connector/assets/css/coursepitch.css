@@ -248,17 +248,9 @@
 .slc-cpitch__section { padding: var(--shub-section-y) 0; background: var(--shub-bg-app); }
 .slc-cpitch__section--soft { background: var(--shub-bg-soft); }
 
-/* Sección ¿Es para vos? — degradé con parallax fixed */
-.slc-cpitch__section--audience {
-    padding: var(--shub-section-y) 0;
-    position: relative;
-    background:
-        radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint-rgb), 0.11), transparent 60%),
-        #fff;
-    background-attachment: fixed;
-}
-.slc-cpitch__section--audience > * { position: relative; z-index: 1; }
+/* Sección ¿Es para vos? — el fondo lo decide la alternancia (--soft o no),
+ * igual que el resto. Antes tenía un degradé blanco con parallax fixed que
+ * pisaba el gris y parecía blanco. */
 
 /* Reveal animation — estado inicial oculto */
 .slc-reveal-item {
@@ -1338,15 +1330,18 @@
 /* ── PRICING BLOCK ───────────────────────────────────────────────────── */
 .slc-cpitch__pricing-section {
     position: relative;
-    /* Base gris (como el resto de las secciones soft) en vez de blanco: así el
-     * pricing separa de la bio/reseñas (blancas) y la tarjeta blanca de precio
-     * resalta sobre el gris. Los glows de marca quedan por encima. */
+    /* La base (blanco o gris) la decide la alternancia: si la sección cae en
+     * slot gris, --pricing-base pasa a --shub-bg-soft (ver la regla --soft de
+     * abajo). Los glows de marca quedan por encima en cualquier caso, y la
+     * tarjeta blanca de precio resalta. */
+    --pricing-base: var(--shub-bg-app);
     background:
         radial-gradient(ellipse 90% 70% at 95% 10%, rgba(var(--shub-tint-rgb), 0.18), transparent 60%),
         radial-gradient(ellipse 70% 60% at 5% 90%, rgba(var(--shub-tint-rgb), 0.11), transparent 60%),
-        var(--shub-bg-soft);
+        var(--pricing-base);
     background-attachment: fixed;
 }
+.slc-cpitch__pricing-section.slc-cpitch__section--soft { --pricing-base: var(--shub-bg-soft); }
 .slc-cpitch__pricing-section > * { position: relative; z-index: 1; }
 
 /* Card central de precio */
@@ -2081,7 +2076,6 @@ body.slc-waitlist-open { overflow: hidden; }
     .slc-cpitch__btn--md { padding: 12px 18px; font-size: 13px; }
     /* El parallax fijo es poco fiable en móviles: lo desactivamos para
        evitar saltos y dejamos el degradé como fondo normal. */
-    .slc-cpitch__section--audience,
     .slc-cpitch__pricing-section { background-attachment: scroll; }
     .slc-cpitch__waitlist-modal { align-items: flex-end; padding: 12px; }
     .slc-cpitch__waitlist-panel {
