@@ -1819,12 +1819,19 @@ body.slc-waitlist-open { overflow: hidden; }
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 64px;
-    align-items: center;
+    align-items: start;
 }
 .slc-cpitch__reqs-img-wrap {
     border-radius: var(--shub-radius-lg);
     overflow: hidden;
     aspect-ratio: 4 / 3;
+    /* La foto queda fija (sticky) mientras el texto corre, igual que el bloque
+     * de la propuesta (longdesc). El mismo controller JS activa el sticky solo
+     * si la foto entra completa bajo el header; si no, todo el bloque se
+     * desplaza normal (p.ej. pocos requisitos o viewport bajo). */
+    position: var(--slc-proposal-position, static);
+    top: var(--slc-proposal-top, 16px);
+    align-self: start;
 }
 .slc-coursepitch .slc-cpitch__reqs-img {
     width: 100%;
@@ -2014,7 +2021,8 @@ body.slc-waitlist-open { overflow: hidden; }
     .slc-cpitch__reqs-grid { grid-template-columns: 1fr; gap: 40px; }
     /* Igual proporción que en desktop (4/3) para no recortar de más (antes 16/7
        muy corta, se comía la cabeza en fotos con un sujeto arriba). */
-    .slc-cpitch__reqs-img-wrap { aspect-ratio: 4 / 3; }
+    /* Apiladas: sin sticky (la foto quedaría pegada sobre la lista). */
+    .slc-cpitch__reqs-img-wrap { aspect-ratio: 4 / 3; position: static; }
     .slc-cpitch__hero-grid { grid-template-columns: 1fr; gap: 40px; }
     .slc-cpitch__hero-title { max-width: none; }
     /* En el layout apilado, la foto del curso va arriba del texto. */

@@ -642,10 +642,12 @@ final class Shortcode_CoursePitch {
             ?>
             <?php if (count($valid_reviews) >= 3): ?>
             <?php
-                // Pocas (3-5) → grid estático; muchas (6+) → marquee de 2 filas
-                // (con pocas, el marquee duplica y se ve repetido y feo).
+                // Carrusel (marquee de 2 filas) SIEMPRE, normalizado: el layout
+                // no cambia según la cantidad. Con pocas reseñas se duplican hasta
+                // llenar las dos filas para que el scroll sea continuo (se repiten
+                // al pasar, pero el comportamiento es siempre el mismo).
                 $real_count  = count($valid_reviews);
-                $use_marquee = $real_count >= 6;
+                $use_marquee = true;
                 if ($use_marquee) {
                     while (count($valid_reviews) < 6) {
                         $valid_reviews = array_merge($valid_reviews, $valid_reviews);
@@ -654,7 +656,7 @@ final class Shortcode_CoursePitch {
                     $row1 = array_slice($valid_reviews, 0, $mid);
                     $row2 = array_slice($valid_reviews, $mid);
                 }
-                $stats_count = (int) ($review_stats['count'] ?? count($valid_reviews));
+                $stats_count = (int) ($review_stats['count'] ?? $real_count);
                 $stats_avg   = (float) ($review_stats['average'] ?? 0);
             ?>
             <section class="slc-cpitch__section slc-cpitch__reviews-section<?php echo $slc_sec_bg(); ?>">
@@ -1097,7 +1099,9 @@ final class Shortcode_CoursePitch {
         <?php endif; ?>
         <script data-slc-proposal-sticky>
         (function(){
-            var columns = document.querySelectorAll('.slc-coursepitch .slc-cpitch__longdesc-grid:not(.slc-cpitch__longdesc-grid--no-media) .slc-cpitch__longdesc-left');
+            // Columnas que quedan fijas (sticky) mientras su par corre: la de la
+            // propuesta (longdesc) y la foto de Requisitos. Mismo controller.
+            var columns = document.querySelectorAll('.slc-coursepitch .slc-cpitch__longdesc-grid:not(.slc-cpitch__longdesc-grid--no-media) .slc-cpitch__longdesc-left, .slc-coursepitch .slc-cpitch__reqs-grid .slc-cpitch__reqs-img-wrap');
             if (!columns.length) return;
             var mobile = window.matchMedia('(max-width: 960px)');
             var bars = document.querySelectorAll('.slc-coursepitch .slc-cpitch__topbar, .slc-coursepitch .slc-cpitch__sticky');

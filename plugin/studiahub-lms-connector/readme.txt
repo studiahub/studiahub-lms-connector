@@ -4,7 +4,7 @@ Tags: lms, woocommerce, e-learning, courses
 Requires at least: 6.8
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.32.0
+Stable tag: 0.33.0
 License: MIT
 
 Vendé tus cursos de StudiaHub LMS desde WooCommerce, con alta automática de alumnos.
@@ -32,6 +32,10 @@ Plugin que extiende WooCommerce con la integración a StudiaHub LMS:
 Ver docs/INSTALL.md para el detalle del flujo de conexión.
 
 == Changelog ==
+
+= 0.33.0 =
+* Landing: los testimonios usan SIEMPRE el carrusel de 2 filas, sin importar cuántas reseñas haya (antes 3-5 reseñas caían en una grilla estática y 6+ en carrusel, por eso se veían distintos entre cursos). Con pocas reseñas se duplican para llenar las filas y que el scroll sea continuo.
+* Landing: en la sección de Requisitos, la foto queda fija (sticky) y el texto corre al lado, igual que el bloque de la propuesta. Se activa solo cuando el texto es más alto que la foto y entra bajo el header; si no (pocos requisitos, mobile, poca altura), el bloque se desplaza normal.
 
 = 0.32.0 =
 * Landing: las tarjetas de reseñas pasan a fondo blanco con borde y sombra suave (como el resto de las cards), así se ven definidas y consistentes caiga la sección en blanco o gris (antes usaban el gris de sección y se veían flojas o se fundían).
