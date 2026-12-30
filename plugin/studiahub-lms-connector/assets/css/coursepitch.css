@@ -34,7 +34,11 @@
     --shub-text-body: #475569;
     --shub-text-muted: #64748B;
     --shub-bg-app: #FFFFFF;
-    --shub-bg-soft: #EEF2F7;
+    /* Fondo de las secciones "soft": antes un gris azulado fijo (#EEF2F7) que
+     * chocaba con marcas cálidas y dejaba secciones pegadas en tono. Ahora es un
+     * tinte MUY bajo del color de marca (el mismo "pop"/tint del glow), para que
+     * cada marca separe sus secciones en su propio tono. Alpha bajo pero visible. */
+    --shub-bg-soft: rgba(var(--shub-tint-rgb), 0.06);
     --shub-border: #E2E8F0;
 
     --shub-radius: 16px;
@@ -118,14 +122,21 @@
 
 /* ── TIPOGRAFÍA: cuerpo = Text de Elementor, títulos = Accent de Elementor ──
  * La landing hereda la tipografía global del sitio (Elementor → Site Settings →
- * Typography). Los títulos (h1–h6) toman la Accent font con su peso, así no
- * quedan con un bold hardcodeado. Fallback: la font del branding del LMS
- * (--shub-font) y, si no hay, la del tema. !important para ganarle al
- * theme-style del tema sobre los headings. */
-.slc-coursepitch h1, .slc-coursepitch h2, .slc-coursepitch h3,
-.slc-coursepitch h4, .slc-coursepitch h5, .slc-coursepitch h6 {
+ * Typography). Fallback: la font del branding del LMS (--shub-font) y, si no
+ * hay, la del tema. !important para ganarle al theme-style sobre los headings.
+ *
+ * Regla de jerarquía (decisión de esta landing): SOLO los títulos grandes
+ * (h1 y h2) usan la Accent/display; h3–h6 bajan a la fuente de párrafo (Text)
+ * para que la serif/display quede reservada a lo grande y la jerarquía menor
+ * respire. Mantienen 700 para seguir leyéndose como título. */
+.slc-coursepitch h1, .slc-coursepitch h2 {
     font-family: var(--shub-font-heading, var(--e-global-typography-accent-font-family, var(--shub-font, inherit))) !important;
     font-weight: var(--e-global-typography-accent-font-weight, 700) !important;
+}
+.slc-coursepitch h3, .slc-coursepitch h4,
+.slc-coursepitch h5, .slc-coursepitch h6 {
+    font-family: var(--shub-font-body, var(--e-global-typography-text-font-family, var(--shub-font, inherit))) !important;
+    font-weight: 700 !important;
 }
 
 .slc-cpitch__wrap { max-width: var(--shub-wrap); margin: 0 auto; padding: 0 32px; width: 100%; }
@@ -387,11 +398,11 @@
     border: 1px solid rgba(var(--shub-accent-rgb), 0.20);
     font-weight: 600;
 }
-.slc-cpitch__proof-cal { display: inline-flex; color: var(--shub-accent); }
+.slc-cpitch__proof-cal { display: inline-flex; color: var(--shub-pop, var(--shub-accent)); }
 
 .slc-cpitch__hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
 .slc-cpitch__meta-chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--shub-text-muted); font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: var(--shub-radius-pill); border: 1px solid var(--shub-border); }
-.slc-cpitch__meta-icon { display: inline-flex; color: var(--shub-accent); }
+.slc-cpitch__meta-icon { display: inline-flex; color: var(--shub-pop, var(--shub-accent)); }
 /* Chip de fecha de inicio destacado con el tono clarito del color del cliente */
 .slc-cpitch__meta-chip--date {
     background: rgba(var(--shub-accent-rgb), 0.08);
@@ -457,11 +468,11 @@
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: rgba(var(--shub-accent-rgb), 0.10);
+    background: rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.10);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--shub-accent);
+    color: var(--shub-pop, var(--shub-accent));
     font-size: 17px;
 }
 .slc-cpitch__hero-float-icon svg { width: 16px; height: 16px; }
@@ -576,7 +587,7 @@
     gap: 18px 28px;
 }
 .slc-cpitch__check { display: flex; align-items: flex-start; gap: 14px; font-size: 16.5px; color: var(--shub-text-body); line-height: 1.55; }
-.slc-cpitch__check-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--shub-cta-grad); color: #fff; font-weight: 700; font-size: 16px; flex-shrink: 0; margin-top: 1px; box-shadow: 0 6px 16px -6px rgba(var(--shub-accent-rgb), 0.5); }
+.slc-cpitch__check-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--shub-pop-grad, var(--shub-cta-grad)); color: #fff; font-weight: 700; font-size: 16px; flex-shrink: 0; margin-top: 1px; box-shadow: 0 6px 16px -6px rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.5); }
 
 /* ── OUTCOMES — cards estilo referencia ──────────────────────────────── */
 .slc-cpitch__outcomes-sub {
@@ -588,56 +599,67 @@
     text-align: center;
 }
 .slc-cpitch__outcomes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     margin-top: var(--shub-title-gap);
 }
+/* Cada outcome es una fila a lo ancho: ícono a la izquierda, texto a la
+ * derecha. Aprovecha el ancho (antes el texto quedaba en una columna angosta de
+ * ~200px, muy chico) y deja subir la tipografía. Grid de 2 columnas: el ícono
+ * ocupa ambas filas; título y descripción se apilan a la derecha. Funciona con
+ * o sin título (si no hay título, la descripción queda en la fila única). */
 .slc-cpitch__outcome-card {
     background: #fff;
     border: 1px solid var(--shub-border);
     border-radius: var(--shub-radius-lg);
-    padding: 28px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    padding: 22px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 22px;
+    row-gap: 2px;
+    align-items: center;
     transition: border-color 150ms ease, transform 150ms ease;
 }
 .slc-cpitch__outcome-card:hover {
-    border-color: rgba(var(--shub-accent-rgb), 0.3);
+    border-color: rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.3);
     transform: translateY(-2px);
 }
 .slc-cpitch__outcome-icon {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: var(--shub-cta-grad);
+    background: var(--shub-pop-grad, var(--shub-cta-grad));
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
-    box-shadow: 0 8px 20px -8px rgba(var(--shub-accent-rgb), 0.55);
+    box-shadow: 0 8px 20px -8px rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.55);
+    grid-row: 1 / -1;
+    align-self: center;
 }
 .slc-cpitch__outcome-icon svg {
     width: 22px;
     height: 22px;
 }
 .slc-cpitch__outcome-title {
-    font-size: 17px;
+    font-size: 21px;
     font-weight: 700;
     color: var(--shub-text-title);
-    line-height: 1.3;
+    line-height: 1.25;
     margin: 0;
+    grid-column: 2;
 }
 .slc-cpitch__outcome-desc {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--shub-text-body);
     line-height: 1.6;
     margin: 0;
+    grid-column: 2;
 }
 @media (max-width: 640px) {
-    .slc-cpitch__outcomes-grid { grid-template-columns: 1fr; }
+    .slc-cpitch__outcome-card { padding: 18px 20px; column-gap: 16px; }
 }
 
 /* ── MATERIALES con ícono Flaticon uicons ────────────────────────────── */
@@ -686,7 +708,9 @@
 
 /* ── BAND (social proof bar) ─────────────────────────────────────────── */
 .slc-cpitch__band {
-    background: var(--shub-text-title);
+    /* Tono profundo de marca si hay secundario oscuro (--shub-deep); si no,
+     * el title casi-negro de siempre. */
+    background: var(--shub-deep, var(--shub-text-title));
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding: 0;
@@ -972,7 +996,7 @@
 
 /* ── BONOS (valor visible, vibe pitch) ───────────────────────────────── */
 .slc-cpitch__bonuses-section {
-    background: var(--shub-text-title);
+    background: var(--shub-deep, var(--shub-text-title));
     position: relative;
 }
 .slc-cpitch__bonuses-section .slc-cpitch__eyebrow--accent {
@@ -1027,8 +1051,11 @@
     column-gap: 32px;
     align-items: center;
 }
-.slc-cpitch__bonus-title { font-size: 17px; font-weight: 700; color: #fff; margin: 0 0 6px; grid-column: 1; grid-row: 1; min-width: 0; overflow-wrap: anywhere; }
-.slc-cpitch__bonus-desc { font-size: 14px; color: rgba(255,255,255,0.6); margin: 0; line-height: 1.55; grid-column: 1; grid-row: 2; min-width: 0; overflow-wrap: anywhere; }
+/* align-self end/start: cuando la columna de imagen/valor estira el alto de la
+ * card, el título baja al pie de su fila y la descripción sube al tope de la
+ * suya, así quedan pegados (si no, align-items:center los separaba). */
+.slc-cpitch__bonus-title { font-size: 17px; font-weight: 700; color: #fff; margin: 0 0 2px; grid-column: 1; grid-row: 1; align-self: end; min-width: 0; overflow-wrap: anywhere; }
+.slc-cpitch__bonus-desc { font-size: 14px; color: rgba(255,255,255,0.6); margin: 0; line-height: 1.55; grid-column: 1; grid-row: 2; align-self: start; min-width: 0; overflow-wrap: anywhere; }
 /* Valor: columna derecha, ocupa las dos filas, centrado verticalmente */
 .slc-cpitch__bonus-value {
     grid-column: 2;
@@ -1651,8 +1678,13 @@ body.slc-waitlist-open { overflow: hidden; }
     background: #fff;
     border-color: var(--shub-border);
 }
+/* Hover: la tarjeta se queda BLANCA y levanta con una sombra neutra suave y el
+ * borde teñido de marca. El relleno gris (--shub-bg-soft, azulado) se veía frío
+ * y fuera de tono sobre marcas cálidas. */
 .slc-cpitch__bonuses--light .slc-cpitch__bonus:hover {
-    background: var(--shub-bg-soft);
+    background: #fff;
+    border-color: rgba(var(--shub-pop-rgb, var(--shub-accent-rgb)), 0.30);
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.08);
 }
 .slc-cpitch__bonuses--light .slc-cpitch__bonus-title { color: var(--shub-text-title); }
 .slc-cpitch__bonuses--light .slc-cpitch__bonus-desc  { color: var(--shub-text-body); }
@@ -1836,7 +1868,9 @@ body.slc-waitlist-open { overflow: hidden; }
 
 /* ── CTA FINAL GIGANTE ───────────────────────────────────────────────── */
 .slc-cpitch__final {
-    background: linear-gradient(135deg, var(--shub-text-title) 0%, #1E293B 100%);
+    /* Banda de cierre: si la marca tiene un secundario oscuro aprovechable, se
+     * usa como fondo profundo (--shub-deep-grad). Si no, slate neutro (default). */
+    background: var(--shub-deep-grad, linear-gradient(135deg, var(--shub-text-title) 0%, #1E293B 100%));
     padding: clamp(56px, 8vw, 96px) 0 0;
     text-align: center;
     color: #fff;
@@ -2139,7 +2173,7 @@ body.slc-waitlist-open { overflow: hidden; }
     letter-spacing: -0.02em !important;
 }
 .slc-coursepitch .slc-cpitch__outcome-title {
-    font-size: 17px !important;
+    font-size: 19px !important;
     line-height: 1.3 !important;
 }
 .slc-coursepitch .slc-cpitch__bonus-title {

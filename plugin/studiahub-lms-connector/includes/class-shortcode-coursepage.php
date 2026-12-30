@@ -1311,7 +1311,6 @@ final class Shortcode_CoursePage {
         // Tinte de superficie para los degradés de fondo claros: si el color de
         // marca es claro, se oscurece en el mismo tono para que el degradé no se
         // lave sobre blanco; si ya es vivo/oscuro queda idéntico al color.
-        $primary_tint_rgb   = self::surface_tint_rgb($primary);
         $secondary_tint_rgb = self::surface_tint_rgb($secondary);
         // Color de marca garantizado legible como TEXTO sobre blanco (botones
         // blancos, chips). Si el color es claro, lo oscurece hasta cumplir
@@ -1319,13 +1318,51 @@ final class Shortcode_CoursePage {
         // como texto sobre blanco no se lee (sobre todo en mobile).
         $primary_ink = self::readable_ink_hex($primary_dark);
 
+        // ── Color de acento "pop": el MÁS vívido de los dos de marca ──────────
+        // La landing usaba solo el primario para TODO (estructura + acentos), así
+        // que una marca con primario oscuro/apagado quedaba deslucida aunque
+        // tuviera un secundario vivo. Elegimos como color de ACENTO (íconos,
+        // tildes, glow de fondo) el más saturado de primario/secundario: si el
+        // vivo es el secundario (p.ej. azul eléctrico sobre navy) entra solo; si
+        // el vivo ya es el primario (p.ej. dorado), el acento no cambia respecto
+        // de hoy. La ESTRUCTURA (botones, CTA, títulos) sigue en el primario.
+        list($pr_, $pg_, $pb_) = self::hex_to_rgb($primary);
+        list($sr_, $sg_, $sb_) = self::hex_to_rgb($secondary);
+        $sat_primary   = self::color_saturation($pr_, $pg_, $pb_);
+        $sat_secondary = self::color_saturation($sr_, $sg_, $sb_);
+        $lum_secondary = self::relative_luminance($sr_, $sg_, $sb_);
+        // Gana el secundario solo si es claramente MÁS saturado y no es casi
+        // blanco (un secundario casi blanco no sirve de acento sobre blanco).
+        $pop = ($secondary !== $primary
+                && $sat_secondary >= $sat_primary + 0.08
+                && $lum_secondary <= 0.85)
+            ? $secondary
+            : $primary;
+        // Pop usable como sólido/tinta sobre blanco: si es claro, se oscurece
+        // hasta leerse; si ya es medio/oscuro (dorado, azul), queda igual.
+        list($popr_, $popg_, $popb_) = self::hex_to_rgb($pop);
+        $pop_ink      = (self::relative_luminance($popr_, $popg_, $popb_) <= 0.5)
+            ? $pop
+            : self::readable_ink_hex($pop);
+        $pop_tint_rgb = self::surface_tint_rgb($pop);  // glow de fondo (sobre blanco)
+
+        // Tono PROFUNDO para la banda de cierre: si el secundario es oscuro y NO
+        // es el pop (marcas tipo gold+navy), se usa como fondo de esa banda — el
+        // segundo color de marca luce sin ensuciar los íconos. Si no, default.
+        $deep = ($pop !== $secondary && $lum_secondary <= 0.25) ? $secondary : null;
+
         $vars = [
             '--shub-accent: '       . $primary,
             '--shub-accent-dark: '  . $primary_dark,
             '--shub-accent-ink: '   . $primary_ink,
             '--shub-accent-soft: rgba(' . $primary_rgb . ', 0.10)',
             '--shub-accent-rgb: '   . $primary_rgb,
-            '--shub-tint-rgb: '     . $primary_tint_rgb,
+            // Acento "pop" (el más vívido): íconos, tildes y glow lo consumen.
+            '--shub-pop: '          . $pop_ink,
+            '--shub-pop-rgb: '      . self::hex_to_rgb_str($pop_ink),
+            '--shub-pop-grad: linear-gradient(135deg, ' . $pop_ink . ' 0%, ' . self::darken_hex($pop_ink, 0.15) . ' 100%)',
+            // Glow de fondo: ahora basado en el pop (antes, en el primario).
+            '--shub-tint-rgb: '     . $pop_tint_rgb,
             '--shub-tint2-rgb: '    . $secondary_tint_rgb,
             '--shub-secondary: '    . $secondary,
             '--shub-secondary-rgb: '. $secondary_rgb,
@@ -1336,6 +1373,13 @@ final class Shortcode_CoursePage {
             '--shub-text-body: '    . $body,
             '--shub-on-cta: '       . $on_cta,
         ];
+
+        // Banda de cierre: solo si hay un secundario oscuro aprovechable (ver
+        // $deep). Si no, el CSS usa su default (slate). Fallback en el CSS.
+        if ($deep !== null) {
+            $vars[] = '--shub-deep: ' . $deep;
+            $vars[] = '--shub-deep-grad: linear-gradient(135deg, ' . $deep . ' 0%, ' . self::darken_hex($deep, 0.22) . ' 100%)';
+        }
 
         // Redondeo de botones: la academia lo elige en el LMS (cuadrado /
         // intermedio / redondeado). Si no hay valor válido, NO emitimos la var y
@@ -1494,6 +1538,29 @@ final class Shortcode_CoursePage {
         $g = hexdec(substr($hex, 2, 2));
         $b = hexdec(substr($hex, 4, 2));
         return $r . ', ' . $g . ', ' . $b;
+    }
+
+    /** hex "#RRGGBB" → [r, g, b] enteros 0–255. */
+    private static function hex_to_rgb(string $hex): array {
+        $hex = ltrim($hex, '#');
+        return [
+            (int) hexdec(substr($hex, 0, 2)),
+            (int) hexdec(substr($hex, 2, 2)),
+            (int) hexdec(substr($hex, 4, 2)),
+        ];
+    }
+
+    /**
+     * Saturación HSL de un color, en [0,1]. 0 = gris puro; cerca de 1 = vívido.
+     * Se usa para decidir cuál de los dos colores de marca es el "pop" (acento).
+     */
+    private static function color_saturation(int $r, int $g, int $b): float {
+        $rf = $r / 255; $gf = $g / 255; $bf = $b / 255;
+        $max = max($rf, $gf, $bf);
+        $min = min($rf, $gf, $bf);
+        if ($max === $min) { return 0.0; }
+        $d = $max - $min;
+        return ($max + $min) / 2 > 0.5 ? $d / (2 - $max - $min) : $d / ($max + $min);
     }
 
     // ── PUBLIC WRAPPERS (consumidos por Shortcode_CoursePitch) ────────────
