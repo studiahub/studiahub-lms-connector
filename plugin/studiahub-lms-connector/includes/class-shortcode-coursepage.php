@@ -1345,6 +1345,12 @@ final class Shortcode_CoursePage {
             ? $pop
             : self::readable_ink_hex($pop);
         $pop_tint_rgb = self::surface_tint_rgb($pop);  // glow de fondo (sobre blanco)
+        // Intensidad del lavado del hero según cuán vívido sea el acento: un pop
+        // muy saturado (azul eléctrico, violeta) satura el fondo del hero y queda
+        // "prendido" → se baja; uno apagado/suave se sube para que igual se
+        // perciba. Pivote en ~0.64 (dorado tipo Nua, que hoy se ve bien) = 1.
+        // Acotado a [0.3, 1.3]. Lo consume el CSS del hero vía calc().
+        $hero_wash = round(max(0.3, min(1.3, 1.0 - (self::color_saturation($popr_, $popg_, $popb_) - 0.64) * 1.82)), 3);
 
         // Tono PROFUNDO para la banda de cierre: si el secundario es oscuro y NO
         // es el pop (marcas tipo gold+navy), se usa como fondo de esa banda — el
@@ -1363,6 +1369,7 @@ final class Shortcode_CoursePage {
             '--shub-pop-grad: linear-gradient(135deg, ' . $pop_ink . ' 0%, ' . self::darken_hex($pop_ink, 0.15) . ' 100%)',
             // Glow de fondo: ahora basado en el pop (antes, en el primario).
             '--shub-tint-rgb: '     . $pop_tint_rgb,
+            '--shub-hero-wash: '    . $hero_wash,
             '--shub-tint2-rgb: '    . $secondary_tint_rgb,
             '--shub-secondary: '    . $secondary,
             '--shub-secondary-rgb: '. $secondary_rgb,

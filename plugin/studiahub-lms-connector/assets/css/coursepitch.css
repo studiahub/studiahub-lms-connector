@@ -311,26 +311,31 @@
  * ──────────────────────────────────────────────────────────────────── */
 .slc-cpitch__hero {
     position: relative;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
     padding: clamp(64px, 8vw, 112px) 0;
     /* Lavado sólido tenue del color de marca (vía tinte inteligente) para que
-       el hero tenga presencia de marca y no quede blanco plano. Sobre marcas
-       claras el tinte ya viene oscurecido, así que el lavado se percibe; sobre
-       marcas vivas queda un velo muy sutil. */
-    background: rgba(var(--shub-tint-rgb), 0.06);
+       el hero tenga presencia de marca y no quede blanco plano. La intensidad
+       se modula con --shub-hero-wash (lo calcula el brand builder según cuán
+       vívido sea el acento): acentos muy saturados bajan el lavado, apagados lo
+       suben. Sin la var (variante page) se comporta como antes (factor 1). */
+    background: rgba(var(--shub-tint-rgb), calc(0.06 * var(--shub-hero-wash, 1)));
     overflow: hidden;
 }
 .slc-cpitch__hero-bg {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(var(--shub-tint-rgb), 0.16), transparent 72%),
-        radial-gradient(ellipse 60% 50% at 10% 75%, rgba(var(--shub-tint-rgb), 0.12), transparent 74%),
-        radial-gradient(ellipse 55% 55% at 94% 85%, rgba(var(--shub-tint-rgb), 0.10), transparent 74%);
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(var(--shub-tint-rgb), calc(0.16 * var(--shub-hero-wash, 1))), transparent 72%),
+        radial-gradient(ellipse 60% 50% at 10% 75%, rgba(var(--shub-tint-rgb), calc(0.12 * var(--shub-hero-wash, 1))), transparent 74%),
+        radial-gradient(ellipse 55% 55% at 94% 85%, rgba(var(--shub-tint-rgb), calc(0.10 * var(--shub-hero-wash, 1))), transparent 74%);
     pointer-events: none;
 }
 .slc-cpitch__hero-grid {
     position: relative;
     z-index: 1;
+    width: 100%;
     display: grid;
     grid-template-columns: 1.15fr 0.95fr;
     gap: clamp(40px, 5vw, 72px);
@@ -648,7 +653,7 @@
     min-width: 0;
 }
 .slc-cpitch__outcome-title {
-    font-size: 21px;
+    font-size: clamp(16px, 1.6vw, 18px);
     font-weight: 700;
     color: var(--shub-text-title);
     line-height: 1.25;
@@ -2206,7 +2211,7 @@ body.slc-waitlist-open { overflow: hidden; }
     letter-spacing: -0.02em !important;
 }
 .slc-coursepitch .slc-cpitch__outcome-title {
-    font-size: 21px !important;
+    font-size: clamp(16px, 1.6vw, 18px) !important;
     line-height: 1.25 !important;
 }
 .slc-coursepitch .slc-cpitch__bonus-title {
