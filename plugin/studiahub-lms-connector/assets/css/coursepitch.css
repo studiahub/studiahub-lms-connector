@@ -365,7 +365,7 @@
 }
 
 .slc-cpitch__hero-title {
-    font-size: clamp(36px, 5.2vw, 62px);
+    font-size: clamp(34px, 4.6vw, 54px);
     font-weight: 900;
     color: var(--shub-text-title);
     line-height: 1.05;
@@ -2196,7 +2196,7 @@ body.slc-waitlist-open { overflow: hidden; }
  * coincidir con las clases base de más arriba. Mismo criterio que ya usábamos
  * para defender la familia/peso de los headings y el color de los CTA. */
 .slc-coursepitch .slc-cpitch__hero-title {
-    font-size: clamp(36px, 5.2vw, 62px) !important;
+    font-size: clamp(34px, 4.6vw, 54px) !important;
     line-height: 1.05 !important;
     letter-spacing: -0.035em !important;
 }
