@@ -130,11 +130,15 @@
  * Regla de jerarquía (decisión de esta landing): SOLO los títulos grandes
  * (h1 y h2) usan la Accent/display; h3–h6 bajan a la fuente de párrafo (Text)
  * para que la serif/display quede reservada a lo grande y la jerarquía menor
- * respire. Mantienen 700 para seguir leyéndose como título. */
+ * respire. */
 .slc-coursepitch h1, .slc-coursepitch h2 {
     font-family: var(--shub-font-heading, var(--e-global-typography-accent-font-family, var(--shub-font, inherit))) !important;
-    font-weight: var(--e-global-typography-accent-font-weight, 700) !important;
 }
+/* PESO: NO forzamos el peso de H1 ni H2 — heredan el peso de los títulos del
+ * sitio (tema / Elementor), así la landing combina con el resto del sitio y no
+ * se ve más pesada que los demás títulos. (Antes forzábamos el peso Accent con
+ * fallback 700, y eso dejaba los títulos más pesados que los del sitio.)
+ * Solo imponemos la FAMILIA (serif/display) arriba; el peso lo pone el sitio. */
 .slc-coursepitch h3, .slc-coursepitch h4,
 .slc-coursepitch h5, .slc-coursepitch h6 {
     font-family: var(--shub-font-body, var(--e-global-typography-text-font-family, var(--shub-font, inherit))) !important;
@@ -293,7 +297,8 @@
 }
 .slc-cpitch__h2 {
     font-size: clamp(28px, 3.4vw, 42px);
-    font-weight: 900;
+    /* Sin font-weight: el H2 hereda el peso de los títulos del sitio (ver nota en
+       la sección de tipografía). No volver a fijarlo acá. */
     color: var(--shub-text-title);
     letter-spacing: -0.035em;
     line-height: 1.1;
@@ -366,7 +371,8 @@
 
 .slc-cpitch__hero-title {
     font-size: clamp(34px, 4.6vw, 54px);
-    font-weight: 900;
+    /* Sin font-weight: el H1 hereda el peso del H1 del sitio (ver nota arriba en
+       la sección de tipografía). No volver a fijarlo acá. */
     color: var(--shub-text-title);
     line-height: 1.05;
     letter-spacing: -0.035em;
