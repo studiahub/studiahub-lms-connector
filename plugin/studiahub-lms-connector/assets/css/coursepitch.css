@@ -447,11 +447,14 @@
     display: block;
     /* Sombra en capas: un aro fino que define el borde cuando el fondo de la
        imagen del curso coincide con el del hero (ej. cremas), + una sombra
-       cercana estilo cajita flotante, + la ambiental grande para profundidad. */
+       cercana, + la ambiental grande para profundidad.
+       OJO: Elementor mete `.elementor img { box-shadow: none }` (especificidad
+       0,1,1) que le gana a esta regla y anula la sombra. El override con más
+       especificidad está más abajo, en el bloque defensivo .slc-coursepitch. */
     box-shadow:
-        0 0 0 1px rgba(15,23,42,0.05),
-        0 8px 28px -10px rgba(15,23,42,0.20),
-        0 32px 80px -20px rgba(15,23,42,0.22);
+        0 0 0 1px rgba(15,23,42,0.07),
+        0 6px 18px -8px rgba(15,23,42,0.18),
+        0 30px 70px -22px rgba(15,23,42,0.20);
 }
 
 /* Cajitas flotantes */
@@ -2205,6 +2208,15 @@ body.slc-waitlist-open { overflow: hidden; }
     font-size: clamp(34px, 4.6vw, 54px) !important;
     line-height: 1.05 !important;
     letter-spacing: -0.035em !important;
+}
+/* Elementor aplica `.elementor img { box-shadow: none }` (0,1,1) y le gana a la
+ * regla base de la foto (0,1,0), dejándola SIN sombra. Acá la re-afirmamos con
+ * .slc-coursepitch (0,2,0) + !important. Debe coincidir con la base de arriba. */
+.slc-coursepitch .slc-cpitch__hero-photo {
+    box-shadow:
+        0 0 0 1px rgba(15,23,42,0.07),
+        0 6px 18px -8px rgba(15,23,42,0.18),
+        0 30px 70px -22px rgba(15,23,42,0.20) !important;
 }
 .slc-coursepitch .slc-cpitch__h2 {
     font-size: clamp(28px, 3.4vw, 42px) !important;
