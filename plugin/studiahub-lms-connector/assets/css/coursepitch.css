@@ -445,7 +445,13 @@
     /* border-radius con !important: el tema del cliente resetea estilos de <img>. */
     border-radius: var(--shub-radius-lg) !important;
     display: block;
-    box-shadow: 0 32px 80px -20px rgba(15,23,42,0.22);
+    /* Sombra en capas: un aro fino que define el borde cuando el fondo de la
+       imagen del curso coincide con el del hero (ej. cremas), + una sombra
+       cercana estilo cajita flotante, + la ambiental grande para profundidad. */
+    box-shadow:
+        0 0 0 1px rgba(15,23,42,0.05),
+        0 8px 28px -10px rgba(15,23,42,0.20),
+        0 32px 80px -20px rgba(15,23,42,0.22);
 }
 
 /* Cajitas flotantes */
